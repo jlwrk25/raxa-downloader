@@ -74,6 +74,12 @@ and a speed limit.
 
 Sites change often. Run **`Update yt-dlp.bat`**, restart the app, and try again.
 
+## Plans
+
+- **Free:** 5 downloads a day (any 24 hours), plus the Library, player and converter.
+- **Unlimited:** ₱300 a month. 3 months ₱810 (10% off), 6 months ₱1,530 (15% off), 1 year ₱2,880 (20% off).
+  Tap **Upgrade** in the app.
+
 ## Limits
 
 - DRM-protected media (Netflix, Disney+, Spotify, most paid streaming) can't be

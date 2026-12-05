@@ -219,7 +219,8 @@ def make_handler(mgr: Manager):
                 if parts == ["api", "buy"]:
                     # Upgrade: open the RaXa page in the normal browser to pay with PayMongo
                     import webbrowser
-                    period = "year" if body.get("period") == "year" else "month"
+                    from manager import BUY_PERIODS
+                    period = body.get("period") if body.get("period") in BUY_PERIODS else "month"
                     webbrowser.open(mgr.plan_info()["buy"] + period)
                     return self._send(200, {"ok": True})
                 if parts == ["api", "settings"]:

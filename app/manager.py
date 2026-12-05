@@ -26,12 +26,14 @@ import files
 
 APP_NAME = "MediaDownloader"
 
-# Plans: Free = 10 downloads in any 7 days. Paid (PHP 199/month or PHP 1,499/year) = unlimited.
+# Plans (2026-12-05): Free = 5 downloads in any rolling 24 hours. Unlimited = PHP 300/month
+# (3 months 810 / 6 months 1,530 / 1 year 2,880; prices live in index.html PLAN_PRICES).
 # Paying (2026-12-05): Upgrade opens raxa1.app/downloader in the browser -> PayMongo -> the page shows a key (also emailed).
 # The key is typed into the app once; the app checks it with the RaXa Apps database and remembers until when it is paid.
-FREE_WEEKLY = 10
-WEEK = 7 * 86400
-BUY_URL = "https://www.raxa1.app/downloader/?buy="
+FREE_DAILY = 5
+DAY = 24 * 3600
+BUY_URL = "https://raxa1.app/downloader/?buy="
+BUY_PERIODS = ("month", "quarter", "half", "year")
 RECHECK = 12 * 3600
 
 
@@ -173,7 +175,7 @@ class Manager:
         self.stop_flags: dict[str, str] = {}   # id -> "pause" | "cancel"
         self.active: set[str] = set()
         self.settings = dict(DEFAULT_SETTINGS)
-        self.usage: list[float] = []   # start times of downloads in the last 7 days (free plan)
+        self.usage: list[float] = []   # start times of downloads in the last 24 hours (free plan)
         self.license = ""              # paid plan key (RXD-XXXXX-XXXXX-XXXXX)
         self.paid_until = 0.0          # epoch seconds; 0 = free
         self.license_checked = 0.0
@@ -226,18 +228,18 @@ class Manager:
         with self.lock:
             return [asdict(self.jobs[i]) for i in reversed(self.order)]
 
-    # ---------- plan (free: 10 downloads a week) ----------
+    # ---------- plan (free: 5 downloads a day, rolling 24 hours) ----------
     def plan_info(self) -> dict:
         self._recheck_license()
         with self.lock:
             now = time.time()
-            self.usage = [t for t in self.usage if now - WEEK < t <= now]
+            self.usage = [t for t in self.usage if now - DAY < t <= now]
             used = len(self.usage)
             if self.license and self.paid_until > now:
-                return {"plan": "paid", "until": self.paid_until, "key": self.license[-5:], "used": used, "limit": 0, "left": 10**9,
+                return {"plan": "paid", "until": self.paid_until, "key": self.license[-5:], "used": used, "limit": 0, "per": "day", "left": 10**9,
                         "next_free": 0, "buy": BUY_URL}
-            return {"plan": "free", "used": used, "limit": FREE_WEEKLY, "left": max(0, FREE_WEEKLY - used),
-                    "next_free": (min(self.usage) + WEEK) if used >= FREE_WEEKLY else 0, "buy": BUY_URL,
+            return {"plan": "free", "used": used, "limit": FREE_DAILY, "per": "day", "left": max(0, FREE_DAILY - used),
+                    "next_free": (min(self.usage) + DAY) if used >= FREE_DAILY else 0, "buy": BUY_URL,
                     "ended": bool(self.license and self.paid_until), "until": self.paid_until}
 
     def set_license(self, key: str) -> dict:
@@ -272,9 +274,12 @@ class Manager:
         if info["plan"] == "paid":
             return
         if n > info["left"]:
+            when = ""
+            if info["next_free"]:
+                when = " Next free download: " + time.strftime("%a %I:%M %p", time.localtime(info["next_free"])).replace(" 0", " ") + "."
             if info["left"]:
-                raise ValueError(f"Free plan: only {info['left']} download{'s' if info['left'] != 1 else ''} left this week. Pick fewer files, or upgrade for unlimited downloads.")
-            raise ValueError("Free plan: you used your 10 downloads this week. Upgrade for unlimited downloads.")
+                raise ValueError(f"Free plan: only {info['left']} download{'s' if info['left'] != 1 else ''} left today. Pick fewer files, or upgrade for unlimited downloads.")
+            raise ValueError(f"Free plan: you used your {info['limit']} downloads for today (any 24 hours).{when} Upgrade for unlimited downloads.")
 
     def add(self, url: str, **kw) -> Job:
         if not url or not url.lower().startswith(("http://", "https://")):

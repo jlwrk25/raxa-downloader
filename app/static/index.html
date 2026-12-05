@@ -233,6 +233,10 @@
   .plan .price small { font-size: 13px; font-weight: 400; color: #6b6f73; }
   .plan ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.7; }
   .plan button { width: 100%; margin-top: 12px; }
+  .terms { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .plan .terms button { margin: 0; padding: 7px 8px; font-size: 12.5px; line-height: 1.3; text-align: left; }
+  .terms button.on { border-color: #1e40af; box-shadow: 0 0 0 1px #1e40af inset; }
+  .terms small { display: block; color: #6b6f73; font-size: 11.5px; }
   .usage { margin-top: 6px; font-size: 13.5px; color: #4b4f53; }
   .usage .bar { height: 6px; border-radius: 99px; background: #ebebe7; margin-top: 6px; overflow: hidden; }
   .usage .bar i { display: block; height: 100%; background: #1e40af; }
@@ -384,8 +388,8 @@
     <h3 style="margin:0">Your plan</h3>
     <div class="usage" id="planUse"></div>
     <div class="plans">
-      <div class="plan cur" id="planFree"><h4>Free</h4><div class="price">₱0 <small>/ month</small></div><ul><li>10 downloads a week</li><li>Library, player and converter</li></ul><button type="button" disabled id="freeBtn">Your plan</button></div>
-      <div class="plan" id="planPaid"><h4>Paid</h4><div class="price">₱199 <small>/ month ($3.49)</small></div><ul><li>Unlimited downloads</li><li>Or ₱1,499 a year</li></ul><button type="button" class="primary" id="upBtn">Pay ₱199 a month</button><button type="button" id="upYear">Pay ₱1,499 a year</button></div>
+      <div class="plan cur" id="planFree"><h4>Free</h4><div class="price">₱0 <small>/ month</small></div><ul><li>5 downloads a day</li><li>Library, player and converter</li></ul><button type="button" disabled id="freeBtn">Your plan</button></div>
+      <div class="plan" id="planPaid"><h4>Unlimited</h4><div class="price" id="paidPrice">₱300 <small>/ month</small></div><ul><li>Unlimited downloads</li><li>Save up to 20% on longer plans</li></ul><div class="terms" id="terms"></div><button type="button" class="primary" id="upBtn">Buy 1 month</button></div>
     </div>
     <p style="font-size:13px;color:#6b6f73;margin:12px 0 4px">Pay with GCash or Maya on the RaXa page and send the screenshot. Once we confirm your payment, your key arrives by email.</p>
     <div class="row" style="gap:8px;align-items:center"><input id="keyIn" placeholder="RXD-XXXXX-XXXXX-XXXXX" autocomplete="off" spellcheck="false" style="flex:1;min-width:0;text-transform:uppercase"><button type="button" id="keyBtn">Use key</button></div>
@@ -408,7 +412,7 @@
       <li><b>Pick</b> the videos, pictures or sounds on that page, and how to save them (MP4, MP3, PNG).</li>
       <li><b>Done.</b> Files land in your Library, sorted into Videos, Photos and Audio, ready to play.</li>
     </ol>
-    <p><b>Plans:</b> Free = 10 downloads a week. Unlimited = ₱199 a month or ₱1,499 a year (tap Upgrade).</p>
+    <p><b>Plans:</b> Free = 5 downloads a day. Unlimited = ₱300 a month, less on 3, 6 or 12 months (tap Upgrade).</p>
     <p class="small">Everything stays on your own computer. Only download what you own or have the right to use.</p>
     <div class="row"><button value="close" class="primary">Got it</button></div>
   </form>
@@ -785,19 +789,36 @@ document.addEventListener("keydown", e => {
 }, true);
 
 // ================= plan =================
+// PLAN_PRICES: the Unlimited prices (PHP). Change them here only. key = what the Buy page gets (?buy=key).
+const PLAN_PRICES = {
+  month:   {label: "1 month",  months: 1,  price: 300,  off: 0},
+  quarter: {label: "3 months", months: 3,  price: 810,  off: 10},
+  half:    {label: "6 months", months: 6,  price: 1530, off: 15},
+  year:    {label: "1 year",   months: 12, price: 2880, off: 20},
+};
+const peso = n => "₱" + n.toLocaleString("en-US");
+let planPeriod = "month", planPaidNow = false;
+function renderTerms() {
+  $("#terms").innerHTML = Object.entries(PLAN_PRICES).map(([k, t]) =>
+    `<button type="button" data-k="${k}" class="${k === planPeriod ? "on" : ""}">${t.label} · ${peso(t.price)}<small>${t.off ? `${t.off}% off` : "Monthly"}</small></button>`).join("");
+  const t = PLAN_PRICES[planPeriod];
+  $("#paidPrice").innerHTML = `${peso(t.price)} <small>/ ${t.months === 1 ? "month" : t.label}</small>`;
+  $("#upBtn").textContent = (planPaidNow ? "Add " : "Buy ") + t.label;
+}
+$("#terms").onclick = e => { const b = e.target.closest("button[data-k]"); if (b) { planPeriod = b.dataset.k; renderTerms(); } };
+renderTerms();
 const day = t => new Date(t * 1000).toLocaleDateString([], {day: "numeric", month: "long", year: "numeric"});
 async function showPlan() {
   try {
     const p = await api("plan"), paid = p.plan === "paid";
     $("#planFree").classList.toggle("cur", !paid); $("#planPaid").classList.toggle("cur", paid);
     $("#freeBtn").hidden = paid;
-    $("#upBtn").textContent = paid ? "Add 1 month (₱199)" : "Pay ₱199 a month";
-    $("#upYear").textContent = paid ? "Add 1 year (₱1,499)" : "Pay ₱1,499 a year";
+    planPaidNow = paid; renderTerms();
     $("#planBtn").textContent = paid ? "Paid" : "Upgrade";
     if (paid) $("#planUse").innerHTML = `Paid plan: unlimited downloads until <b>${day(p.until)}</b> (key …${esc(p.key)}).`;
     else {
       const pct = Math.min(100, p.used / p.limit * 100);
-      $("#planUse").innerHTML = (p.ended ? `Your paid time ended on ${day(p.until)}. ` : "") + `Free plan: <b>${p.used} of ${p.limit}</b> downloads used this week.` +
+      $("#planUse").innerHTML = (p.ended ? `Your paid time ended on ${day(p.until)}. ` : "") + `Free plan: <b>${p.used} of ${p.limit}</b> downloads used today (any 24 hours).` +
         (p.next_free ? ` Next free download: ${new Date(p.next_free * 1000).toLocaleString([], {weekday: "short", hour: "numeric", minute: "2-digit"})}.` : "") +
         `<div class="bar"><i style="width:${pct}%"></i></div>`;
     }
@@ -806,8 +827,7 @@ async function showPlan() {
 }
 $("#planBtn").onclick = showPlan;
 const buy = period => api("buy", {period}).then(() => toast("Pay on the RaXa page in your browser. Your key comes by email once we confirm."), e => toast(e.message));
-$("#upBtn").onclick = () => buy("month");
-$("#upYear").onclick = () => buy("year");
+$("#upBtn").onclick = () => buy(planPeriod);
 $("#keyBtn").onclick = async () => {
   const k = $("#keyIn").value.trim(); if (!k) return toast("Type the key from your email.");
   $("#keyBtn").disabled = true;
