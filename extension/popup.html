@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --bg:#fff; --text:#1d2330; --muted:#6b7280; --line:#e5e7eb; --accent:#2563eb; --soft:#eef3fe; --err:#dc2626; --ok:#16a34a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1b1e26; --text:#e6e8ee; --muted:#9aa1ae; --line:#2b2f3a; --accent:#5b8cff; --soft:#24304d; --err:#f05252; --ok:#34c26b; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 400px; font: 13px/1.4 "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  header img { width: 22px; }
+  header b { flex: 1; font-size: 14px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; margin-right: 4px; }
+  .dot.on { background: var(--ok); } .dot.off { background: var(--err); }
+  #status { font-size: 12px; color: var(--muted); }
+  .warn { margin: 10px 12px 0; padding: 8px 10px; border-radius: 8px; background: #fdecec; color: #8a1c1c; font-size: 12px; }
+  @media (prefers-color-scheme: dark) { .warn { background: #3a1f22; color: #ffb4b4; } }
+  .page { padding: 10px 12px; display: flex; gap: 8px; align-items: center; border-bottom: 1px solid var(--line); }
+  .page button { flex: 1; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 7px; padding: 6px 10px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 5px; }
+  .head { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px 4px; color: var(--muted); font-size: 12px; }
+  .head a { color: var(--accent); cursor: pointer; }
+  ul { list-style: none; margin: 0; padding: 0 6px 8px; max-height: 340px; overflow: auto; }
+  li { display: flex; align-items: center; gap: 8px; padding: 7px 6px; border-radius: 8px; }
+  li:hover { background: var(--soft); }
+  .tag { font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 2px 5px; border-radius: 4px; background: var(--soft); color: var(--accent); width: 46px; text-align: center; flex-shrink: 0; }
+  .info { flex: 1; min-width: 0; }
+  .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .empty { padding: 18px 12px; color: var(--muted); text-align: center; }
+  footer { border-top: 1px solid var(--line); padding: 8px 12px; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  footer label { flex: 1; display: flex; align-items: center; gap: 6px; }
+  #toast { position: fixed; bottom: 44px; left: 12px; right: 12px; text-align: center; padding: 6px; border-radius: 7px; background: var(--text); color: var(--bg); opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<header><img src="icons/32.png" alt=""><b>RaXa Downloader</b><span id="status"><span class="dot"></span>Checking app…</span></header>
+<div id="warn" class="warn" hidden>The desktop app isn't running. Start <b>RaXa Downloader</b> on your computer, then reopen this popup.</div>
+<div class="page">
+  <button class="primary" id="pageBtn" title="Uses yt-dlp to find the best quality video on this page (works on YouTube and 1000+ sites)">⬇ Download video from this page</button>
+  <select id="quality" title="Quality">
+    <option value="">Default</option><option value="best">Best</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="audio">Audio</option>
+  </select>
+</div>
+<div class="page" style="padding-top:0"><button id="appBtn" title="Opens this page in the app's Get files list, using your sign-in for this site">📋 Open this page in the app (list all files)</button></div>
+<div class="head"><span id="count">Media found on this page</span><span><a id="allBtn">Download all</a> · <a id="clearBtn">Clear</a></span></div>
+<ul id="list"></ul>
+<footer><label><input type="checkbox" id="capture"> Send Chrome's file downloads to the app</label></footer>
+<div id="toast"></div>
+<script src="popup.js"></script>
+</body>
+</html>

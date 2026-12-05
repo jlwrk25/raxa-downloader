@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RaXa Downloader</title>
+<link rel="icon" href="/icon.png">
+<style>
+  @font-face { font-family: "Inter"; src: url("/fonts/Inter-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Inter"; src: url("/fonts/Inter-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+  @font-face { font-family: "Inter"; src: url("/fonts/Inter-SemiBold.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
+  :root {
+    --bg: #f5f6f8; --panel: #ffffff; --panel2: #fafbfc; --text: #1d2330; --muted: #6b7280; --line: #e5e7eb;
+    --accent: #2563eb; --soft: #dbe6fd; --ok: #16a34a; --warn: #d97706; --err: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { margin: 0; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; }
+  button, select, input { font: inherit; color: var(--text); }
+  body, button, select, input { font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+  button { border: 1px solid var(--line); background: var(--panel); padding: 7px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  select { border: 1px solid var(--line); background: var(--panel); border-radius: 7px; padding: 5px 8px; max-width: 220px; }
+  input[type=text], input:not([type]), input[type=number] { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 8px 10px; }
+  input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+
+  header { display: flex; align-items: center; gap: 14px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); flex-shrink: 0; }
+  header img { width: 28px; height: 28px; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  .tabs { display: flex; gap: 4px; margin-left: 14px; }
+  .tabs a { padding: 7px 14px; border-radius: 8px; color: var(--muted); font-weight: 600; cursor: pointer; display: flex; gap: 6px; align-items: center; }
+  .tabs a.on { background: var(--soft); color: var(--accent); }
+  .tabs .cnt { background: var(--accent); color: #fff; border-radius: 9px; font-size: 11px; padding: 0 6px; }
+  .sp { flex: 1; }
+  .view { flex: 1; min-height: 0; overflow: auto; }
+
+  /* ---------- Get files ---------- */
+  .getbar { display: flex; gap: 8px; padding: 18px 24px 12px; }
+  .getbar input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 9px; }
+  .getbar button { padding: 9px 16px; }
+  .note { margin: 0 24px 12px; padding: 10px 14px; border-radius: 10px; background: #fff7e6; color: #8a5300; border: 1px solid #f5d9a8; }
+  .card { margin: 0 24px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .card .hd { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .card .hd b { flex: 1; }
+  .muted { color: var(--muted); }
+  .pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #dcfce7; color: #166534; }
+  table { width: 100%; border-collapse: collapse; }
+  th { font-size: 12px; color: var(--muted); text-align: left; font-weight: 600; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--panel2); white-space: nowrap; position: sticky; top: 0; }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  .thumb { width: 64px; height: 36px; border-radius: 5px; display: grid; place-items: center; color: #fff; font-size: 15px; background-size: cover; background-position: center; flex-shrink: 0; }
+  .k-video { background-color: #2b55c9; background-image: linear-gradient(135deg, #1e3a8a, #3b82f6); }
+  .k-audio { background-image: linear-gradient(135deg, #7c2d12, #f97316); }
+  .k-image { background-image: linear-gradient(135deg, #065f46, #34d399); }
+  .k-file { background-image: linear-gradient(135deg, #4b5563, #9ca3af); }
+  .nm { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 420px; }
+  .sub { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 420px; }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px; text-transform: uppercase; }
+  .b-video { background: #dbe6fd; color: #1d4ed8; } .b-audio { background: #ffedd5; color: #c2410c; }
+  .b-image { background: #d1fae5; color: #047857; } .b-file { background: #e5e7eb; color: #374151; }
+  .num { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .foot { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--line); background: var(--panel2); flex-wrap: wrap; }
+  .foot select { max-width: 360px; }
+  .loading { padding: 40px; text-align: center; color: var(--muted); }
+  .spin { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: rot .8s linear infinite; vertical-align: -4px; margin-right: 8px; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  .intro { margin: 30px 24px; text-align: center; color: var(--muted); }
+  .intro b { display: block; color: var(--text); font-size: 17px; margin-bottom: 6px; }
+  .mini h4 { margin: 0; font-size: 12px; color: var(--muted); padding: 10px 16px 4px; }
+  .q { display: flex; align-items: center; gap: 12px; padding: 6px 16px; }
+  .q .n { width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar { flex: 1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; min-width: 80px; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+  .st { font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .st.done { color: var(--ok); } .st.error { color: var(--err); } .st.paused, .st.cancelled, .st.converting { color: var(--warn); }
+
+  /* ---------- Downloads tab ---------- */
+  .toolbar { display: flex; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; background: var(--panel); position: sticky; top: 0; z-index: 2; }
+  #rows tr { cursor: default; } #rows tr.sel td { background: var(--soft); }
+  .empty { text-align: center; color: var(--muted); padding: 80px 20px; }
+  .empty b { display: block; color: var(--text); font-size: 16px; margin-bottom: 6px; }
+  .linkbtn { border: 0; background: none; color: var(--accent); padding: 0 0 0 8px; font-weight: 600; font-size: 13px; }
+
+  /* ---------- Library ---------- */
+  .lib { display: flex; height: 100%; }
+  .side { width: 310px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; flex-shrink: 0; }
+  .folders { padding: 10px 8px 6px; }
+  .folders a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; font-weight: 500; cursor: pointer; }
+  .folders a span { margin-left: auto; color: var(--muted); font-weight: 400; }
+  .folders a.on { background: var(--soft); color: var(--accent); }
+  .side .search { margin: 4px 10px 8px; }
+  .files { flex: 1; overflow: auto; padding: 4px 8px 10px; border-top: 1px solid var(--line); }
+  .f { display: flex; gap: 10px; align-items: center; padding: 7px 8px; border-radius: 8px; cursor: pointer; }
+  .f:hover { background: var(--panel2); } .f.on { background: var(--soft); }
+  .f .thumb { width: 56px; height: 32px; font-size: 13px; }
+  .f .nm { font-size: 13px; max-width: 200px; }
+  .libfoot { padding: 8px 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .libfoot span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .viewer { flex: 1; min-width: 0; background: #0b0d12; color: #e6e8ee; display: flex; flex-direction: column; }
+  .vtop { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #222632; min-height: 54px; }
+  .vtop b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
+  .viewer button, .viewer select { background: #1b1e26; color: #e6e8ee; border-color: #2b2f3a; }
+  .viewer button:hover:not(:disabled) { border-color: #5b8cff; }
+  .stage { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; background: #000; }
+  .stage video, .stage img { width: 100%; height: 100%; object-fit: contain; outline: none; }
+  .stage img { background: repeating-conic-gradient(#1a1d24 0% 25%, #12141a 0% 50%) 50% / 24px 24px; }
+  .stage iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+  .stage pre { width: 100%; height: 100%; margin: 0; padding: 16px 20px; overflow: auto; background: #0b0d12; color: #d6dae3; font: 13px/1.5 Consolas, ui-monospace, monospace; white-space: pre-wrap; word-break: break-word; }
+  .vnote { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(27,30,38,.92); color: #c8ccd6; font-size: 12px; padding: 4px 10px; border-radius: 6px; pointer-events: none; }
+  .vaudio { position: absolute; inset: 0 0 64px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; pointer-events: none; text-align: center; padding: 20px; }
+  .vaudio .disc { width: 170px; height: 170px; border-radius: 50%; background: radial-gradient(circle, #0b0d12 14%, #f97316 15%, #9a3412 68%, #fdba74 100%); box-shadow: 0 10px 50px rgba(249,115,22,.35); }
+  .vaudio.playing .disc { animation: rot 6s linear infinite; }
+  .vaudio div:last-child { font-size: 18px; font-weight: 600; max-width: 80%; }
+  .vmsg { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; text-align: center; padding: 20px; background: #0b0d12; color: #9aa1ae; }
+  .vmsg b { color: #e6e8ee; font-size: 16px; }
+  .vkeys { font-size: 11px; color: #6b7280; padding: 6px 14px; border-top: 1px solid #222632; }
+
+  dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); width: min(500px, 92vw); padding: 20px; }
+  dialog::backdrop { background: rgba(0,0,0,.4); }
+  dialog label { display: block; margin: 12px 0 4px; font-weight: 600; font-size: 13px; }
+  dialog input, dialog select { width: 100%; max-width: none; }
+  dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+  .hint { font-size: 12px; color: var(--muted); }
+  .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 99; }
+  .toast.on { opacity: 1; }
+  @media (max-width: 900px) { .hide-sm { display: none; } .side { width: 240px; } .q .n { width: 160px; } header h1 { display: none; } }
+
+  /* ---------- RaXa Downloader: dark blue, RaXa layout and font ---------- */
+  :root { --bg: #f3f3f1; --panel: #ffffff; --panel2: #f7f7f5; --text: #1c1f21; --muted: #6b6f73; --line: #e3e3df;
+    --accent: #1e40af; --soft: #e6ecfb; --ok: #2f7d4f; --warn: #a86a12; --err: #b42318; color-scheme: light; }
+  body { font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+  header { background: #0b1a3a; border-bottom: 0; padding: 12px 20px; }
+  header img.logo { width: auto; height: 50px; margin: -4px 8px -4px 0; }
+  header h1 { color: #f6f6f7; font-weight: 500; font-size: 15px; opacity: .8; padding-left: 12px; border-left: 1px solid rgba(255,255,255,.2); }
+  .tabs a { color: rgba(255,255,255,.62); font-weight: 500; }
+  .tabs a:hover { color: #fff; }
+  .tabs a.on { background: #2f55d4; color: #fff; }
+  .tabs .cnt { background: #fff; color: #0b1a3a; }
+  header #setBtn { background: transparent; color: #f6f6f7; border-color: rgba(255,255,255,.28); }
+  header #setBtn:hover { border-color: rgba(255,255,255,.6); }
+  button { border-radius: 10px; }
+  button:hover:not(:disabled) { border-color: #9a9ea2; }
+  button.primary { background: #1e40af; border-color: #1e40af; font-weight: 500; }
+  button.primary:hover:not(:disabled) { background: #1e3a8a; border-color: #1e3a8a; }
+  .getbar { padding: 28px 28px 14px; }
+  .getbar input { padding: 12px 14px; border-radius: 12px; }
+  .getbar input:focus { outline: 2px solid #1e40af; outline-offset: -1px; }
+  .card { border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .intro b { font-weight: 600; }
+  .pill { background: #e6ecfb; color: #1e3a8a; }
+  .k-video, .k-audio, .k-image, .k-file { background-image: linear-gradient(135deg, #13245c, #1e40af); }
+  .b-video, .b-audio, .b-image, .b-file { background: #ebebe7; color: #1c1f21; }
+  .note { background: #f7f7f5; color: #1c1f21; border-color: #e3e3df; }
+  .viewer button:hover:not(:disabled) { border-color: #9a9ea2; }
+  .vaudio .disc { background: radial-gradient(circle, #0b0d12 14%, #1e40af 15%, #13245c 68%, #8fa8e8 100%); box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+  .toast { background: #0b1a3a; color: #fff; }
+  header h1 { border-left: 0; padding-left: 0; opacity: 1; margin-left: -4px; }
+  .appbadge { display: inline-block; background: #fff; color: #0b1a3a; font-weight: 700; font-size: 13px; letter-spacing: .1px; padding: 4px 11px; border-radius: 999px; line-height: 1.2; }
+  /* ---------- Home: like the RaXa ERP home (grabber on top, cards around the panda) ---------- */
+  .home { min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 34px 24px 28px;
+    background: radial-gradient(60% 55% at 50% 58%, rgba(47,85,212,.28), transparent 70%), var(--bg); }
+  .home h2 { margin: 0; font-size: 40px; font-weight: 500; letter-spacing: -.5px; color: #fff; }
+  .home .lead { margin: 8px 0 20px; color: var(--muted); font-size: 15px; }
+  .grab { display: flex; gap: 8px; width: min(720px, 100%); }
+  .grab input { flex: 1; min-width: 0; padding: 14px 18px; border-radius: 999px; font-size: 15px; }
+  .grab button { border-radius: 999px; padding: 0 24px; font-size: 15px; }
+  .orbit { position: relative; width: 760px; height: 430px; margin-top: 18px; flex-shrink: 0; }
+  .ring { position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%;
+    border: 2px dashed rgba(255,255,255,.22); }
+  .ring::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 5px solid transparent;
+    border-bottom-color: #fff; border-right-color: #fff; transform: rotate(20deg); opacity: .9; }
+  .orbit img.panda { position: absolute; left: 50%; top: 50%; width: 250px; transform: translate(-50%, -50%); filter: drop-shadow(0 18px 30px rgba(0,0,0,.45)); }
+  .hc { position: absolute; display: flex; align-items: center; gap: 12px; padding: 14px 18px 14px 14px; min-width: 200px;
+    background: #12244d; border: 1px solid #2c4380; border-radius: 18px; color: #fff; cursor: pointer; text-align: left;
+    box-shadow: 0 14px 30px rgba(0,0,0,.28); transition: border-color .15s, transform .15s; font: inherit; white-space: normal; }
+  .hc:hover:not(:disabled) { border-color: #fff; transform: translateY(-2px); }
+  .hc .hi { width: 40px; height: 40px; border-radius: 12px; background: #fff; color: #0b1a3a; display: grid; place-items: center; flex-shrink: 0; }
+  .hc .hi svg { width: 20px; height: 20px; }
+  .hc b { display: block; font-size: 17px; font-weight: 500; }
+  .hc small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .hc .n { margin-left: auto; padding-left: 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .hc.c-top { left: 50%; top: 0; transform: translateX(-50%); } .hc.c-top:hover { transform: translate(-50%, -2px); }
+  .hc.c-l { left: 0; top: 120px; } .hc.c-r { right: 0; top: 150px; }
+  .hc.c-bl { left: 40px; top: 300px; } .hc.c-br { right: 40px; top: 320px; }
+  .homeact { display: flex; gap: 10px; align-items: center; margin-top: 14px; color: var(--muted); }
+  .homeact button { border-radius: 999px; padding: 10px 22px; }
+  .homenote { margin-top: 16px; font-size: 12px; color: #7f8db2; }
+  /* small window: same home, pandas stay in the centre with the cards around them, just scaled down (John 2026-12-05) */
+  @media (max-width: 820px) { .orbit { zoom: .78; } }
+  @media (max-width: 640px) { .orbit { zoom: .6; } }
+  header img.logo { cursor: pointer; }
+  body.athome header { display: none; }
+  .homelogo { height: 54px; margin-bottom: 18px; }
+  /* ---------- RaXa Downloader: mostly white, dark blue accent (John 2026-12-04) ---------- */
+  :root { --bg: #f6f7fa; --panel: #ffffff; --panel2: #f8f9fc; --text: #0b1a3a; --muted: #6a7489; --line: #e3e7f0;
+    --accent: #1e40af; --soft: #e8eefc; }
+  header { background: #ffffff; border-bottom: 1px solid var(--line); }
+  .tabs a { color: #6a7489; } .tabs a:hover { color: #0b1a3a; }
+  .tabs a.on { background: #0b1a3a; color: #fff; }
+  .tabs .cnt { background: #1e40af; color: #fff; }
+  header #setBtn { background: #fff; color: #0b1a3a; border-color: var(--line); }
+  header #setBtn:hover { border-color: #0b1a3a; }
+  .home { background: radial-gradient(55% 50% at 50% 60%, rgba(30,64,175,.08), transparent 70%), #f6f7fa; }
+  .home h2 { color: #0b1a3a; }
+  .ring { border-color: rgba(30,64,175,.25); }
+  .ring::after { border-bottom-color: #1e40af; border-right-color: #1e40af; }
+  .orbit img.panda { filter: drop-shadow(0 18px 26px rgba(11,26,58,.22)); }
+  .hc { background: rgba(255,255,255,.92); border-color: #e3e7f0; color: #0b1a3a; box-shadow: 0 12px 28px rgba(11,26,58,.08); }
+  .hc:hover:not(:disabled) { border-color: #1e40af; }
+  .hc .hi { background: #e8eefc; color: #1e40af; }
+  .homeact button:not(.primary) { background: #fff; }
+  .homenote { color: #8a93a6; }
+  /* the website opener (built-in browser bar) */
+  .browse { display: flex; align-items: center; gap: 6px; width: min(760px, 100%); background: #fff; border: 1px solid #d9dfeb;
+    border-radius: 999px; padding: 6px 6px 6px 10px; box-shadow: 0 10px 26px rgba(11,26,58,.07); }
+  .browse:focus-within { border-color: #1e40af; }
+  .browse .nb { width: 32px; height: 32px; padding: 0; border: 0; background: none; color: #9aa3b5; display: grid; place-items: center; border-radius: 50%; }
+  .browse .nb svg, .browse .globe svg { width: 18px; height: 18px; }
+  .browse .globe { color: #1e40af; display: grid; place-items: center; margin: 0 4px 0 6px; }
+  .browse input { flex: 1; min-width: 0; border: 0 !important; background: none; padding: 8px 4px; font-size: 15px; outline: none !important; }
+  .browse button.primary { border-radius: 999px; padding: 10px 22px; font-size: 15px; }
+  /* ---------- plan (free / paid) ---------- */
+  header #planBtn { background: #1e40af; color: #fff; border-color: #1e40af; font-weight: 600; margin-right: 8px; }
+  .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .plan { border: 1px solid #e3e3df; border-radius: 14px; padding: 16px; background: #fff; color: #1c1f21; }
+  .plan.cur { border-color: #1e40af; box-shadow: 0 0 0 1px #1e40af inset; }
+  .plan h4 { margin: 0 0 4px; font-size: 15px; }
+  .plan .price { font-size: 22px; font-weight: 600; margin: 4px 0 8px; }
+  .plan .price small { font-size: 13px; font-weight: 400; color: #6b6f73; }
+  .plan ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.7; }
+  .plan button { width: 100%; margin-top: 12px; }
+  .usage { margin-top: 6px; font-size: 13.5px; color: #4b4f53; }
+  .usage .bar { height: 6px; border-radius: 99px; background: #ebebe7; margin-top: 6px; overflow: hidden; }
+  .usage .bar i { display: block; height: 100%; background: #1e40af; }
+  /* ---------- card explanations for new users (RaXa standard, 2026-12-05) ---------- */
+  dialog.xp { width: min(460px, 92vw); border-radius: 18px; padding: 24px; border-color: #1e40af; box-shadow: 0 24px 60px rgba(11,26,58,.18); }
+  dialog.xp h3 { margin: 0 0 8px; font-size: 20px; font-weight: 600; color: #0b1a3a; }
+  dialog.xp p { margin: 0 0 8px; color: #4b5568; line-height: 1.6; font-size: 14.5px; }
+  dialog.xp ol { margin: 6px 0 10px; padding-left: 20px; color: #4b5568; line-height: 1.7; font-size: 14px; }
+  dialog.xp .small { font-size: 12.5px; color: #8a93a6; }
+  .homeact .linkish { background: none !important; border: 0; color: #1e40af; text-decoration: underline; padding: 10px 6px; }
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" src="/raxa-downloader-logo.png" alt="RaXa Downloader" title="Home" data-tab="home">
+  
+  <nav class="tabs">
+    <a data-tab="home">Home</a>
+    <a data-tab="get">Get files</a>
+    <a data-tab="lib">Library</a>
+    <a data-tab="dl">Downloads <span class="cnt" id="dlCount" hidden></span></a>
+  </nav>
+  <span class="sp"></span>
+  <button id="planBtn">Upgrade</button>
+  <button id="setBtn">Settings</button>
+</header>
+
+<!-- ================= Home ================= -->
+<section class="view" id="v-home">
+  <div class="home">
+    <img class="homelogo" src="/raxa-downloader-logo.png" alt="RaXa Downloader">
+    <h2>Save what you need.</h2>
+    <p class="lead">Open a website in the RaXa Browser, grab the link, and save it.</p>
+    <form class="browse" id="homeForm">
+      <span class="globe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+      <input id="homeUrl" placeholder="Type a website to open in the RaXa Browser" autocomplete="off">
+      <button class="primary">Open</button>
+    </form>
+    <div class="orbit">
+      <div class="ring"></div>
+      <img class="panda" src="/panda.webp" alt="">
+      <button class="hc c-top" data-go="browser"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span><b>RaXa Browser</b><small>Open a site, grab the link</small></span></button>
+      <button class="hc c-l" data-go="Videos"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="2.5"/><path d="M16 10l5-3v10l-5-3"/></svg></span><span><b>Videos</b><small>Your saved videos</small></span><span class="n" data-n="Videos"></span></button>
+      <button class="hc c-r" data-go="Images"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span><span><b>Photos</b><small>Your saved photos</small></span><span class="n" data-n="Images"></span></button>
+      <button class="hc c-bl" data-go="Audio"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></span><span><b>Audio</b><small>Your saved sounds</small></span><span class="n" data-n="Audio"></span></button>
+      <button class="hc c-br" data-go="get"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg></span><span><b>Get files</b><small>Choose and download</small></span><span class="n" id="homeDl"></span></button>
+    </div>
+    <div class="homeact"><button class="primary" data-go="lib">Open Library</button> or <button data-go="set">Settings</button><button class="linkish" id="howBtn">How it works</button></div>
+    <div class="homenote">Only download what you own or have the right to use.</div>
+  </div>
+</section>
+
+<!-- ================= Get files ================= -->
+<section class="view" id="v-get" hidden>
+  <form class="getbar" id="getForm">
+    <input id="urlIn" placeholder="Paste a link: a lesson page, a video, a playlist, or any file" autocomplete="off">
+    <button class="primary" id="getBtn">Get files</button>
+  </form>
+  <div id="notes"></div>
+  <div class="intro" id="intro">
+    <b>Grab a link in the RaXa Browser, or paste one here</b>
+    The app lists every video, audio, picture and document on that page.<br>
+    Tick what you want, pick how to save it (MP4, MP3, PNG…), and press Download.
+  </div>
+  <div class="card" id="results" hidden>
+    <div class="hd"><input type="checkbox" id="allChk" title="Select all"><b id="foundTitle"></b><span class="pill" id="signedIn" hidden>Using your sign-in</span><span class="muted" id="pageTitle"></span></div>
+    <div style="overflow:auto"><table>
+      <thead><tr><th style="width:34px"></th><th style="width:76px"></th><th>File</th><th>Type</th><th>Format / quality</th><th>Save as</th><th style="text-align:right">Size</th></tr></thead>
+      <tbody id="found"></tbody>
+    </table></div>
+    <div class="foot">
+      <span>Save to</span>
+      <select id="saveTo"></select>
+      <span class="sp"></span>
+      <span class="num" id="selInfo"></span>
+      <button class="primary" id="dlBtn">Download</button>
+    </div>
+  </div>
+  <div class="card mini" id="mini" hidden><h4>DOWNLOADING</h4><div id="miniRows"></div><div style="height:8px"></div></div>
+</section>
+
+<!-- ================= Library ================= -->
+<section class="view" id="v-lib" hidden>
+  <div class="lib">
+    <aside class="side">
+      <div class="folders" id="folders"></div>
+      <input class="search" id="libSearch" placeholder="🔍 Search files">
+      <div class="files" id="libFiles"></div>
+      <div class="libfoot"><span id="libRoot"></span><button id="libOpenRoot" title="Open the Library folder">📂</button></div>
+    </aside>
+    <section class="viewer" id="viewer">
+      <div class="vtop">
+        <button id="vPrev" title="Previous (P)">⏮</button><button id="vNext" title="Next (N)">⏭</button>
+        <b id="vTitle"></b>
+        <select id="vRate" title="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+        <select id="vConv" title="Save a copy in another format"><option value="">Convert to…</option><option value="png">PNG</option><option value="jpg">JPG</option><option value="webp">WebP</option></select>
+        <button id="vExt" title="Open in your default app">↗ Open externally</button>
+        <button id="vFolder" title="Show in folder">📂</button>
+        <button id="vDel" title="Delete file">🗑</button>
+      </div>
+      <div class="stage" id="stage">
+        <video id="vVideo" controls playsinline preload="metadata" hidden></video>
+        <img id="vImg" alt="" hidden>
+        <iframe id="vPdf" title="Document" hidden></iframe>
+        <pre id="vText" hidden></pre>
+        <div class="vaudio" id="vAudio" hidden><div class="disc"></div><div id="vAudioTitle"></div></div>
+        <div class="vnote" id="vNote" hidden></div>
+        <div class="vmsg" id="vMsg"><b id="vMsgT">Pick a file on the left</b><span id="vMsgS">Videos play here, music gets an audio player, pictures open in the image viewer.</span><button id="vMsgBtn" hidden>↗ Open in default app</button></div>
+      </div>
+      <div class="vkeys">Space pause · ←/→ 5s · ↑/↓ volume · M mute · F full screen · N/P next/previous</div>
+    </section>
+  </div>
+</section>
+
+<!-- ================= Downloads ================= -->
+<section class="view" id="v-dl" hidden>
+  <div class="toolbar">
+    <button data-act="resume" disabled>▶ Resume</button>
+    <button data-act="pause" disabled>⏸ Pause</button>
+    <button data-act="cancel" disabled>✕ Cancel</button>
+    <button data-act="remove" disabled>🗑 Remove from list</button>
+    <span class="sp"></span>
+    <button id="openBtn">📂 Open folder</button>
+    <button id="clearBtn">Clear finished</button>
+  </div>
+  <table>
+    <thead><tr><th>Name</th><th>Progress</th><th class="hide-sm">Size</th><th class="hide-sm">Speed</th><th class="hide-sm">Time left</th><th>Status</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div id="empty" class="empty" hidden><b>No downloads yet</b>Use Get files, or the RaXa Downloader button in Chrome.</div>
+</section>
+
+<dialog id="setDlg">
+  <form method="dialog" id="setForm">
+    <h3 style="margin:0">Settings</h3>
+    <label>Library folder</label><input name="download_dir">
+    <div class="hint">Downloads are sorted into Videos, Audio, Images and Documents inside this folder.</div>
+    <label>Downloads at the same time</label><input name="max_concurrent" type="number" min="1" max="10">
+    <label>Parallel connections per stream</label><input name="concurrent_fragments" type="number" min="1" max="32">
+    <div class="hint">More connections usually means faster streaming-video downloads.</div>
+    <label>Speed limit (KB/s, 0 = unlimited)</label><input name="speed_limit_kbps" type="number" min="0">
+    <label>Quality for links sent from Chrome</label>
+    <select name="quality"><option value="best">Best available</option><option value="1080">Up to 1080p</option><option value="720">Up to 720p</option><option value="480">Up to 480p</option><option value="audio">Audio only</option></select>
+    <div class="row"><button type="button" id="quitBtn" style="margin-right:auto">Quit app</button><button value="cancel" formnovalidate>Cancel</button><button value="save" class="primary">Save</button></div>
+  </form>
+</dialog>
+<dialog id="planDlg">
+  <form method="dialog">
+    <h3 style="margin:0">Your plan</h3>
+    <div class="usage" id="planUse"></div>
+    <div class="plans">
+      <div class="plan cur" id="planFree"><h4>Free</h4><div class="price">₱0 <small>/ month</small></div><ul><li>10 downloads a week</li><li>Library, player and converter</li></ul><button type="button" disabled id="freeBtn">Your plan</button></div>
+      <div class="plan" id="planPaid"><h4>Paid</h4><div class="price">₱199 <small>/ month ($3.49)</small></div><ul><li>Unlimited downloads</li><li>Or ₱1,499 a year</li></ul><button type="button" class="primary" id="upBtn">Pay ₱199 a month</button><button type="button" id="upYear">Pay ₱1,499 a year</button></div>
+    </div>
+    <p style="font-size:13px;color:#6b6f73;margin:12px 0 4px">Pay with GCash or Maya on the RaXa page and send the screenshot. Once we confirm your payment, your key arrives by email.</p>
+    <div class="row" style="gap:8px;align-items:center"><input id="keyIn" placeholder="RXD-XXXXX-XXXXX-XXXXX" autocomplete="off" spellcheck="false" style="flex:1;min-width:0;text-transform:uppercase"><button type="button" id="keyBtn">Use key</button></div>
+    <div class="row"><button value="close">Close</button></div>
+  </form>
+</dialog>
+<dialog id="cardDlg" class="xp">
+  <form method="dialog">
+    <h3 id="cardT"></h3>
+    <div id="cardP"></div>
+    <div class="row"><button type="button" id="cardHow" style="margin-right:auto">How it works</button><button value="close">Close</button><button type="button" class="primary" id="cardGo">Open it</button></div>
+  </form>
+</dialog>
+<dialog id="howDlg" class="xp">
+  <form method="dialog">
+    <h3>How RaXa Downloader works</h3>
+    <ol>
+      <li><b>Open a site</b> in the RaXa Browser (type it in the bar on Home).</li>
+      <li><b>Grab link</b> when you see what you want. Have a link already? Paste it in Get files.</li>
+      <li><b>Pick</b> the videos, pictures or sounds on that page, and how to save them (MP4, MP3, PNG).</li>
+      <li><b>Done.</b> Files land in your Library, sorted into Videos, Photos and Audio, ready to play.</li>
+    </ol>
+    <p><b>Plans:</b> Free = 10 downloads a week. Unlimited = ₱199 a month or ₱1,499 a year (tap Upgrade).</p>
+    <p class="small">Everything stays on your own computer. Only download what you own or have the right to use.</p>
+    <div class="row"><button value="close" class="primary">Got it</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtSize = b => !b ? "" : b < 1024 ? b + " B" : b < 1048576 ? (b/1024).toFixed(0) + " KB" : b < 1073741824 ? (b/1048576).toFixed(1) + " MB" : (b/1073741824).toFixed(2) + " GB";
+const fmtEta = s => !s ? "" : s < 60 ? s + "s" : s < 3600 ? Math.floor(s/60) + "m " + (s%60) + "s" : Math.floor(s/3600) + "h " + Math.floor(s%3600/60) + "m";
+const fileName = p => (p || "").split(/[\\/]/).pop();
+const host = u => { try { return new URL(u).hostname; } catch { return ""; } };
+const cssUrl = u => "url('" + encodeURI(u).replace(/'/g, "%27") + "')";
+const KIND_OF_VIEW = {video: "video", audio: "audio", image: "image", convert: "image", pdf: "file", text: "file"};
+const ICON = {video: "▶", audio: "♪", image: "🖼", file: "📄"};
+const LABEL = {queued:"Queued",downloading:"Downloading",processing:"Finishing…",converting:"Converting",done:"Done",error:"Failed",paused:"Paused",cancelled:"Cancelled"};
+
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 3000); }
+async function api(path, body) {
+  const r = await fetch("/api/" + path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || r.statusText); return d;
+}
+function store(k, v) { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} }
+function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+
+// ================= tabs =================
+let tab = "home";  // always open on Home, like the RaXa ERP
+function showTab(t) {
+  tab = t; store("tab", t);
+  document.body.classList.toggle("athome", t === "home");
+  document.querySelectorAll("[data-tab]").forEach(a => a.classList.toggle("on", a.dataset.tab === t));
+  for (const v of ["home", "get", "lib", "dl"]) $("#v-" + v).hidden = v !== t;
+  if (t === "lib" || t === "home") refreshLibrary();
+  if (t !== "lib") viewer.pause();
+}
+document.querySelectorAll("[data-tab]").forEach(a => a.onclick = () => showTab(a.dataset.tab));
+
+// ================= Get files =================
+let found = [], settings = {};
+async function getFiles(url) {
+  url = (url || $("#urlIn").value).trim();
+  if (!/^https?:\/\//i.test(url)) return toast("Paste an http(s) link first");
+  $("#urlIn").value = url;
+  $("#intro").hidden = true; $("#notes").innerHTML = "";
+  $("#results").hidden = false;
+  $("#found").innerHTML = `<tr><td colspan="7" class="loading"><span class="spin"></span>Looking for files on this page… (this can take a few seconds)</td></tr>`;
+  $("#foundTitle").textContent = "Searching…"; $("#pageTitle").textContent = ""; $("#signedIn").hidden = true;
+  $("#getBtn").disabled = true;
+  try {
+    const r = await api("scan", {url});
+    found = r.items;
+    $("#notes").innerHTML = r.notes.map(n => `<div class="note">${esc(n)}</div>`).join("");
+    $("#pageTitle").textContent = r.title || "";
+    $("#signedIn").hidden = !r.signed_in;
+    renderFound();
+  } catch (e) {
+    found = []; $("#results").hidden = true;
+    $("#notes").innerHTML = `<div class="note">${esc(e.message)}</div>`;
+  }
+  $("#getBtn").disabled = false;
+}
+function renderFound() {
+  $("#results").hidden = !found.length;
+  $("#foundTitle").textContent = `Found ${found.length} file${found.length === 1 ? "" : "s"} on this page`;
+  $("#found").innerHTML = found.map((it, i) => `<tr data-i="${i}">
+    <td><input type="checkbox" data-f="checked" ${it.checked ? "checked" : ""}></td>
+    <td><div class="thumb k-${it.kind}" ${it.thumb ? `style="background-image:${esc(cssUrl(it.thumb))}"` : ""}>${it.thumb ? "" : ICON[it.kind]}</div></td>
+    <td><div class="nm" title="${esc(it.url)}">${esc(it.title)}</div><div class="sub">${esc(it.sub || host(it.url))}</div></td>
+    <td><span class="badge b-${it.kind}">${it.kind === "file" ? "Document" : it.kind}</span></td>
+    <td><select data-f="format">${it.formats.map(f => `<option value="${esc(f.id)}" ${f.id === (it.format ?? "") ? "selected" : ""}>${esc(f.label)}</option>`).join("")}</select></td>
+    <td><select data-f="output">${it.outputs.map(o => `<option value="${o.id}" ${o.id === it.output ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select></td>
+    <td class="num" style="text-align:right">${fmtSize(it.size)}</td></tr>`).join("");
+  updateSel();
+}
+function updateSel() {
+  const sel = found.filter(f => f.checked);
+  $("#allChk").checked = sel.length > 0 && sel.length === found.length;
+  $("#allChk").indeterminate = sel.length > 0 && sel.length < found.length;
+  const size = sel.reduce((a, f) => a + (f.size || 0), 0);
+  $("#selInfo").textContent = sel.length ? `${sel.length} selected` + (size ? ` · ${fmtSize(size)}` : "") : "Nothing selected";
+  $("#dlBtn").disabled = !sel.length;
+  $("#dlBtn").textContent = sel.length > 1 ? `Download ${sel.length} files` : "Download";
+}
+$("#found").onchange = e => {
+  const tr = e.target.closest("tr[data-i]"); if (!tr) return;
+  const it = found[+tr.dataset.i], f = e.target.dataset.f;
+  if (f === "checked") it.checked = e.target.checked; else it[f] = e.target.value;
+  // changing a row's options ticks it
+  if (f !== "checked" && !it.checked) { it.checked = true; tr.querySelector('[data-f="checked"]').checked = true; }
+  // picking an audio-only format on a video suggests MP3
+  if (f === "format" && /^Audio only/.test(e.target.selectedOptions[0].text) && it.kind === "video") { it.output = "mp3"; tr.querySelector('[data-f="output"]').value = "mp3"; }
+  updateSel();
+};
+$("#allChk").onchange = e => { found.forEach(f => f.checked = e.target.checked); renderFound(); };
+$("#getForm").onsubmit = e => { e.preventDefault(); getFiles(); };
+$("#urlIn").addEventListener("paste", () => setTimeout(() => { if (/^https?:\/\/\S+$/i.test($("#urlIn").value.trim())) getFiles(); }, 50));
+
+function renderSaveTo() {
+  const recent = settings.recent_dirs || [];
+  const cur = $("#saveTo").value;
+  $("#saveTo").innerHTML = `<option value="">Library (sorted into Videos, Audio, Images)</option>` +
+    recent.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("") + `<option value="__pick">Choose a folder…</option>`;
+  $("#saveTo").value = recent.includes(cur) ? cur : "";
+}
+$("#saveTo").onchange = async e => {
+  if (e.target.value !== "__pick") return;
+  e.target.value = "";
+  try {
+    const r = await api("pick-folder", {});
+    if (r.path) {
+      settings.recent_dirs = [r.path, ...(settings.recent_dirs || []).filter(d => d !== r.path)].slice(0, 6);
+      await api("settings", {recent_dirs: settings.recent_dirs});
+      renderSaveTo(); $("#saveTo").value = r.path;
+    }
+  } catch (err) { toast(err.message); }
+};
+$("#dlBtn").onclick = async () => {
+  const sel = found.filter(f => f.checked);
+  const save_dir = $("#saveTo").value;
+  const pageUrl = $("#urlIn").value.trim();
+  try {
+    await api("downloads", {items: sel.map(f => ({
+      url: f.url, title: f.title, kind: f.direct ? (f.kind === "image" || f.kind === "file" ? "file" : f.kind) : "page",
+      format: f.format ?? f.formats[0].id, output: f.output, save_dir,
+      referer: f.referer || pageUrl, page_url: pageUrl, use_cookies: "1",
+    }))});
+    toast(sel.length > 1 ? `Downloading ${sel.length} files` : "Downloading");
+    found.forEach(f => f.checked = false); renderFound();
+    refresh();
+  } catch (err) { toast(err.message); if (/^Free plan/.test(err.message)) showPlan(); }
+};
+
+// ================= downloads list (shared) =================
+let jobs = [], selected = new Set();
+const active = j => ["queued", "downloading", "processing", "converting"].includes(j.status);
+const openLabel = j => j.view === "video" || j.view === "audio" ? "▶ Play" : "👁 View";
+function statusText(j) {
+  if (j.status === "converting") return `Converting to ${(j.output || "").toUpperCase()} · ${j.progress.toFixed(0)}%`;
+  if (j.status === "downloading") return `${j.progress.toFixed(0)}%` + (j.speed ? ` · ${fmtSize(j.speed)}/s` : "");
+  return LABEL[j.status] || j.status;
+}
+function renderJobs() {
+  const act = jobs.filter(active), now = Date.now() / 1000;
+  $("#dlCount").hidden = !act.length; $("#dlCount").textContent = act.length;
+  // small list on Get files: running, plus anything that finished or failed in the last few minutes
+  const recent = jobs.filter(j => active(j) || (j.finished && now - j.finished < 300) || (j.status === "error" && now - j.added < 600)).slice(0, 8);
+  $("#mini").hidden = !recent.length;
+  $("#miniRows").innerHTML = recent.map(j => `<div class="q"><span class="n" title="${esc(j.error || j.url)}">${esc(j.title)}</span><div class="bar"><i style="width:${j.status === "done" ? 100 : j.progress.toFixed(1)}%"></i></div><span class="st ${j.status}" title="${esc(j.error)}">${esc(statusText(j))}</span>${j.status === "done" && j.view ? `<button class="linkbtn" data-open="${j.id}">${openLabel(j)}</button>` : ""}</div>`).join("");
+  for (const id of [...selected]) if (!jobs.some(j => j.id === id)) selected.delete(id);
+  $("#empty").hidden = jobs.length > 0;
+  $("#rows").innerHTML = jobs.map(j => `<tr data-id="${j.id}" class="${selected.has(j.id) ? "sel" : ""}" title="${esc(j.error || j.url)}">
+    <td><div class="nm">${esc(j.title)}</div><div class="sub">${esc(j.error || j.filename || j.page_url || j.url)}</div></td>
+    <td><div class="bar" style="width:140px;flex:none"><i style="width:${j.progress.toFixed(1)}%"></i></div></td>
+    <td class="num hide-sm">${j.total ? fmtSize(j.downloaded) + " / " + fmtSize(j.total) : fmtSize(j.downloaded)}</td>
+    <td class="num hide-sm">${j.speed ? fmtSize(j.speed) + "/s" : ""}</td>
+    <td class="num hide-sm">${j.status === "downloading" ? fmtEta(j.eta) : ""}</td>
+    <td style="white-space:nowrap"><span class="st ${j.status}">${esc(statusText(j))}</span>${j.status === "done" && j.view ? `<button class="linkbtn" data-open="${j.id}">${openLabel(j)}</button>` : ""}</td></tr>`).join("");
+  const sel = jobs.filter(j => selected.has(j.id));
+  const can = {
+    resume: sel.some(j => ["paused","error","cancelled"].includes(j.status)),
+    pause: sel.some(j => ["queued","downloading"].includes(j.status)),
+    cancel: sel.some(j => ["queued","downloading","paused","converting"].includes(j.status)),
+    remove: sel.length > 0,
+  };
+  document.querySelectorAll("[data-act]").forEach(b => b.disabled = !can[b.dataset.act]);
+}
+let lastDone = "";
+let seenDone = null;
+async function refresh() {
+  try {
+    jobs = (await api("downloads")).jobs; renderJobs();
+    const doneKey = jobs.filter(j => j.status === "done").map(j => j.id).join();
+    if (doneKey !== lastDone) { lastDone = doneKey; if (tab === "lib" || tab === "home") refreshLibrary(); }
+    // a download that just finished opens in the Library by itself
+    const nowDone = jobs.filter(j => j.status === "done").map(j => j.id);
+    if (seenDone) { const fresh = jobs.find(j => j.status === "done" && !seenDone.has(j.id) && j.view); if (fresh) openJob(fresh); }
+    seenDone = new Set(nowDone);
+  } catch {}
+}
+setInterval(refresh, 1000);
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-open]"); if (!b) return;
+  e.stopPropagation();
+  const j = jobs.find(x => x.id === b.dataset.open); if (j) openJob(j);
+}, true);
+$("#rows").onclick = e => {
+  const tr = e.target.closest("tr"); if (!tr) return;
+  const id = tr.dataset.id;
+  if (e.ctrlKey || e.metaKey) selected.has(id) ? selected.delete(id) : selected.add(id);
+  else { selected.clear(); selected.add(id); }
+  renderJobs();
+};
+$("#rows").ondblclick = e => { const tr = e.target.closest("tr"); const j = tr && jobs.find(x => x.id === tr.dataset.id); if (j && j.status === "done" && j.view) openJob(j); };
+document.querySelectorAll("[data-act]").forEach(b => b.onclick = async () => { for (const id of selected) await api(`downloads/${id}/${b.dataset.act}`, {}); refresh(); });
+$("#openBtn").onclick = () => api("open-folder", selected.size === 1 ? {id: [...selected][0]} : {});
+$("#clearBtn").onclick = async () => { await api("clear-finished", {}); refresh(); };
+
+// ================= Library =================
+let lib = {root: "", groups: {Videos: [], Audio: [], Images: [], Documents: []}}, folder = load("folder") || "Videos", libSel = null;
+const FOLDER_ICON = {Videos: "", Audio: "", Images: "", Documents: ""};
+const FOLDER_NAME = {Images: "Photos"};
+async function refreshLibrary() {
+  try { lib = await api("library"); } catch { return; }
+  renderLibrary();
+}
+function libItems() {
+  const q = $("#libSearch").value.trim().toLowerCase();
+  return (lib.groups[folder] || []).filter(f => !q || f.name.toLowerCase().includes(q));
+}
+function renderLibrary() {
+  $("#folders").innerHTML = Object.keys(lib.groups).filter(g => g !== "Documents" || lib.groups[g].length || folder === g).map(g => `<a data-g="${g}" class="${g === folder ? "on" : ""}">${FOLDER_NAME[g] || g}<span>${lib.groups[g].length}</span></a>`).join("");
+  const items = libItems();
+  $("#libFiles").innerHTML = items.map(f => {
+    const k = KIND_OF_VIEW[f.view] || "file";
+    const thumb = f.view === "image" ? `style="background-image:${esc(cssUrl("/api/file?p=" + encodeURIComponent(f.p)))}"` : "";
+    return `<div class="f ${libSel === f.p ? "on" : ""}" data-p="${esc(f.p)}"><div class="thumb k-${k}" ${thumb}>${thumb ? "" : ICON[k]}</div>
+      <div style="min-width:0"><div class="nm" title="${esc(f.name)}">${esc(f.name)}</div><div class="sub">${esc((f.name.split(".").pop() || "").toUpperCase())} · ${fmtSize(f.size)}</div></div></div>`;
+  }).join("") || `<div class="sub" style="padding:16px 8px">No ${(FOLDER_NAME[folder] || folder).toLowerCase()} yet.</div>`;
+  $("#libRoot").textContent = lib.root; $("#libRoot").title = lib.root;
+  updateNav();
+  renderHome();
+}
+$("#folders").onclick = e => { const a = e.target.closest("[data-g]"); if (a) { folder = a.dataset.g; store("folder", folder); renderLibrary(); } };
+$("#libSearch").oninput = renderLibrary;
+$("#libFiles").onclick = e => { const d = e.target.closest("[data-p]"); if (d) openLib(d.dataset.p); };
+$("#libOpenRoot").onclick = () => api("open-folder", {});
+
+function openLib(p) {
+  const f = Object.values(lib.groups).flat().find(x => x.p === p); if (!f) return;
+  libSel = p;
+  const enc = encodeURIComponent(p);
+  viewer.open({key: "lib:" + p, title: f.name, view: f.view, src: "/api/file?p=" + enc, preview: "/api/file-preview?p=" + enc,
+    actions: {ext: () => api("lib/open", {p}), folder: () => api("lib/folder", {p}),
+      del: async () => { if (!window.confirm(`Delete “${f.name}” from your computer?`)) return; await api("lib/delete", {p}); viewer.clear(); libSel = null; refreshLibrary(); },
+      convert: async fmt => { const r = await api("lib/convert", {p, format: fmt}); toast("Saved " + fileName(r.p)); await refreshLibrary(); }}});
+  renderLibrary();
+}
+async function openJob(j) {
+  showTab("lib");
+  await refreshLibrary();
+  const root = (lib.root || "").replace(/[\\/]+$/, "");
+  const fn = j.filename || "";
+  if (root && fn.startsWith(root)) {
+    const p = fn.slice(root.length + 1);
+    const g = Object.entries(lib.groups).find(([, list]) => list.some(x => x.p === p));
+    if (g) { folder = g[0]; store("folder", folder); }
+    return openLib(p);
+  }
+  // saved outside the Library: open it by download id
+  libSel = null; renderLibrary();
+  viewer.open({key: "job:" + j.id, title: j.title || fileName(fn), view: j.view, src: "/api/media/" + j.id, preview: "/api/preview/" + j.id,
+    actions: {ext: () => api("open-file", {id: j.id}), folder: () => api("open-folder", {id: j.id}), del: null,
+      convert: async fmt => { const r = await api("convert", {id: j.id, format: fmt}); toast("Saved " + fileName(r.filename)); refresh(); }}});
+}
+function step(d) {
+  const items = libItems(), i = items.findIndex(f => f.p === libSel);
+  if (i >= 0 && items[i + d]) openLib(items[i + d].p);
+}
+function updateNav() {
+  const items = libItems(), i = items.findIndex(f => f.p === libSel);
+  $("#vPrev").disabled = i <= 0; $("#vNext").disabled = i < 0 || i >= items.length - 1;
+}
+
+// ================= viewer: video player, audio player, image viewer (+ PDF/text) =================
+const vid = $("#vVideo");
+const viewer = {
+  cur: null,
+  isMedia() { return !!this.cur && (this.cur.view === "video" || this.cur.view === "audio"); },
+  savePos() {
+    if (!this.isMedia() || !vid.duration) return;
+    const t = vid.currentTime;
+    store("pos_" + this.cur.key, t > 5 && t < vid.duration - 5 ? String(t) : undefined);
+  },
+  pause() { if (!vid.paused) vid.pause(); },
+  hideAll() { for (const id of ["vVideo", "vImg", "vPdf", "vText", "vAudio", "vNote", "vMsg", "vMsgBtn"]) $("#" + id).hidden = true; },
+  clear() {
+    this.savePos(); this.cur = null;
+    vid.pause(); vid.removeAttribute("src"); vid.load();
+    this.hideAll();
+    $("#vPdf").removeAttribute("src"); $("#vImg").removeAttribute("src");
+    $("#vMsg").hidden = false; $("#vMsgT").textContent = "Pick a file on the left";
+    $("#vMsgS").textContent = "Videos play here, music gets an audio player, pictures open in the image viewer.";
+    $("#vTitle").textContent = ""; this.controls();
+  },
+  controls() {
+    const c = this.cur, media = this.isMedia(), img = !!c && (c.view === "image" || c.view === "convert");
+    $("#vRate").hidden = !media; $("#vConv").hidden = !img; $("#vConv").value = "";
+    for (const id of ["vExt", "vFolder"]) $("#" + id).hidden = !c;
+    $("#vDel").hidden = !(c && c.actions.del);
+  },
+  fail(msg) {
+    $("#vMsg").hidden = false; $("#vMsgBtn").hidden = false;
+    $("#vMsgT").textContent = this.isMedia() ? "This file can't play inside the app." : "This file can't be shown inside the app.";
+    $("#vMsgS").textContent = msg || "Its format isn't supported here. Your default app can open it.";
+    $("#vAudio").hidden = true; $("#vNote").hidden = true;
+  },
+  open(o) {
+    this.savePos();
+    this.cur = o;
+    $("#vTitle").textContent = o.title;
+    this.hideAll(); this.controls();
+    const media = this.isMedia();
+    if (!media) { vid.pause(); vid.removeAttribute("src"); vid.load(); }
+    $("#vPdf").removeAttribute("src");
+    if (!o.view) return this.fail("This kind of file can't be previewed. Your default app can open it.");
+    if (media) {
+      vid.hidden = false;
+      $("#vAudio").hidden = o.view !== "audio";   // music gets the audio player, never a blank video
+      $("#vAudioTitle").textContent = o.title;
+      vid.src = o.src; vid.playbackRate = +$("#vRate").value;
+      const pos = +load("pos_" + o.key);
+      vid.onloadedmetadata = () => { if (pos && pos < vid.duration - 5) { vid.currentTime = pos; toast("Resumed where you left off"); } };
+      vid.play().catch(() => {}); vid.focus();
+    } else if (o.view === "image" || o.view === "convert") {
+      $("#vImg").hidden = false;
+      $("#vImg").src = o.view === "convert" ? o.preview : o.src;
+      if (o.view === "convert") { $("#vNote").textContent = "Shown as a PNG preview. Use “Convert to” to save a copy."; $("#vNote").hidden = false; }
+    } else if (o.view === "pdf") {
+      $("#vPdf").hidden = false; $("#vPdf").src = o.src;
+    } else if (o.view === "text") {
+      $("#vText").hidden = false; $("#vText").textContent = "Loading…";
+      fetch(o.src, {headers: {Range: "bytes=0-1999999"}}).then(r => r.text()).then(t => { if (this.cur === o) $("#vText").textContent = t; }).catch(() => this.fail());
+    }
+  },
+};
+vid.onplay = () => $("#vAudio").classList.add("playing");
+vid.onpause = () => { $("#vAudio").classList.remove("playing"); viewer.savePos(); };
+vid.onended = () => {
+  if (viewer.cur) store("pos_" + viewer.cur.key);
+  const items = libItems(), i = items.findIndex(f => f.p === libSel);
+  const nxt = i >= 0 && items.slice(i + 1).find(f => f.view === "video" || f.view === "audio");
+  if (nxt) openLib(nxt.p);
+};
+vid.onerror = () => { if (vid.getAttribute("src") && !vid.hidden) viewer.fail(); };
+$("#vImg").onerror = async () => {
+  if (!$("#vImg").getAttribute("src") || $("#vImg").hidden) return;
+  let msg; if (viewer.cur && viewer.cur.view === "convert") { try { msg = (await (await fetch(viewer.cur.preview)).json()).error; } catch {} }
+  viewer.fail(msg);
+};
+setInterval(() => { if (!vid.paused) viewer.savePos(); }, 5000);
+window.addEventListener("beforeunload", () => viewer.savePos());
+$("#vRate").onchange = e => { vid.playbackRate = +e.target.value; };
+$("#vPrev").onclick = () => step(-1); $("#vNext").onclick = () => step(1);
+$("#vExt").onclick = $("#vMsgBtn").onclick = () => { if (viewer.cur) { vid.pause(); viewer.cur.actions.ext().catch(err => toast(err.message)); } };
+$("#vFolder").onclick = () => viewer.cur && viewer.cur.actions.folder();
+$("#vDel").onclick = () => viewer.cur && viewer.cur.actions.del && viewer.cur.actions.del().catch(err => toast(err.message));
+$("#vConv").onchange = async e => {
+  const fmt = e.target.value; if (!fmt || !viewer.cur) return;
+  e.target.disabled = true; toast("Converting…");
+  try { await viewer.cur.actions.convert(fmt); } catch (err) { toast(err.message); }
+  e.target.disabled = false; e.target.value = "";
+};
+const fullscreen = () => document.fullscreenElement ? document.exitFullscreen() : $("#stage").requestFullscreen().catch(() => {});
+vid.ondblclick = fullscreen; $("#vImg").ondblclick = fullscreen;
+
+document.addEventListener("keydown", e => {
+  if (tab !== "lib" || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.altKey || e.metaKey) return;
+  const k = e.key.toLowerCase(), handled = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+  if (k === "n") { handled(); step(1); }
+  else if (k === "p") { handled(); step(-1); }
+  else if (k === "f" && viewer.cur) { handled(); fullscreen(); }
+  else if (!viewer.isMedia()) {
+    if (k === "arrowdown" || k === "arrowright") { handled(); step(1); }
+    else if (k === "arrowup" || k === "arrowleft") { handled(); step(-1); }
+  }
+  else if (k === " " || k === "k") { handled(); vid.paused ? vid.play() : vid.pause(); }
+  else if (k === "arrowright") { handled(); vid.currentTime = Math.min(vid.duration || 0, vid.currentTime + 5); }
+  else if (k === "arrowleft") { handled(); vid.currentTime = Math.max(0, vid.currentTime - 5); }
+  else if (k === "arrowup") { handled(); vid.volume = Math.min(1, vid.volume + 0.1); }
+  else if (k === "arrowdown") { handled(); vid.volume = Math.max(0, vid.volume - 0.1); }
+  else if (k === "m") { handled(); vid.muted = !vid.muted; }
+}, true);
+
+// ================= plan =================
+const day = t => new Date(t * 1000).toLocaleDateString([], {day: "numeric", month: "long", year: "numeric"});
+async function showPlan() {
+  try {
+    const p = await api("plan"), paid = p.plan === "paid";
+    $("#planFree").classList.toggle("cur", !paid); $("#planPaid").classList.toggle("cur", paid);
+    $("#freeBtn").hidden = paid;
+    $("#upBtn").textContent = paid ? "Add 1 month (₱199)" : "Pay ₱199 a month";
+    $("#upYear").textContent = paid ? "Add 1 year (₱1,499)" : "Pay ₱1,499 a year";
+    $("#planBtn").textContent = paid ? "Paid" : "Upgrade";
+    if (paid) $("#planUse").innerHTML = `Paid plan: unlimited downloads until <b>${day(p.until)}</b> (key …${esc(p.key)}).`;
+    else {
+      const pct = Math.min(100, p.used / p.limit * 100);
+      $("#planUse").innerHTML = (p.ended ? `Your paid time ended on ${day(p.until)}. ` : "") + `Free plan: <b>${p.used} of ${p.limit}</b> downloads used this week.` +
+        (p.next_free ? ` Next free download: ${new Date(p.next_free * 1000).toLocaleString([], {weekday: "short", hour: "numeric", minute: "2-digit"})}.` : "") +
+        `<div class="bar"><i style="width:${pct}%"></i></div>`;
+    }
+  } catch { $("#planUse").textContent = ""; }
+  if (!$("#planDlg").open) $("#planDlg").showModal();
+}
+$("#planBtn").onclick = showPlan;
+const buy = period => api("buy", {period}).then(() => toast("Pay on the RaXa page in your browser. Your key comes by email once we confirm."), e => toast(e.message));
+$("#upBtn").onclick = () => buy("month");
+$("#upYear").onclick = () => buy("year");
+$("#keyBtn").onclick = async () => {
+  const k = $("#keyIn").value.trim(); if (!k) return toast("Type the key from your email.");
+  $("#keyBtn").disabled = true;
+  try { await api("license", {key: k}); $("#keyIn").value = ""; toast("Thank you! Unlimited downloads are on."); showPlan(); }
+  catch (e) { toast(e.message); } finally { $("#keyBtn").disabled = false; }
+};
+api("plan").then(p => { if (p.plan === "paid") $("#planBtn").textContent = "Paid"; }).catch(() => {});
+
+// ================= settings =================
+async function loadSettings() { try { settings = await api("settings"); renderSaveTo(); } catch {} }
+$("#setBtn").onclick = async () => {
+  await loadSettings();
+  const f = $("#setForm");
+  for (const [k, v] of Object.entries(settings)) if (f.elements[k]) f.elements[k].value = v;
+  $("#setDlg").showModal();
+};
+$("#setDlg").onclose = async () => {
+  if ($("#setDlg").returnValue !== "save") return;
+  const f = $("#setForm"), body = {};
+  for (const el of f.elements) if (el.name) body[el.name] = el.value;
+  try { settings = await api("settings", body); toast("Settings saved"); refreshLibrary(); } catch (err) { toast(err.message); }
+};
+$("#quitBtn").onclick = async () => { await api("quit", {}).catch(() => {}); document.body.innerHTML = '<div class="empty"><b>RaXa Downloader has quit.</b>You can close this window.</div>'; };
+
+// pages sent from Chrome with the extension's "Open in app" button
+setInterval(async () => {
+  try { const r = await api("pending"); if (r.url) { showTab("get"); getFiles(r.url); } } catch {}
+}, 1500);
+
+// ================= Home =================
+$("#homeForm").onsubmit = e => { e.preventDefault(); const u = $("#homeUrl").value.trim(); $("#homeUrl").value = ""; openBrowser(u); };
+function openBrowser(u) { api("browse", {url: u || ""}).then(() => toast("RaXa Browser is opening…")).catch(err => toast(err.message || "Could not open the browser")); }
+/* Card explanations (RaXa standard, 2026-12-05): a new user's first tap on a home card explains what it does.
+   Once that card was opened once, or the Library has files, the card opens straight away. */
+const CARD_INFO = {
+  browser: ["RaXa Browser", "A simple browser inside the app. Open any website, and when you see the video, picture or song you want, press Grab link. The app then lists everything on that page for you."],
+  Videos: ["Videos", "All the videos you saved, in one list. Play them here with the built-in player, rename them, or open their folder on your computer."],
+  Images: ["Photos", "All the pictures you saved, in one list. View them big, or open their folder on your computer."],
+  Audio: ["Audio", "All the music and sounds you saved. Play them here, or turn a video into an MP3."],
+  get: ["Get files", "Paste a link, or use Grab link in the RaXa Browser. The app shows every video, picture and sound on that page. Tick what you want, pick the format (MP4, MP3, PNG) and press Download."]
+};
+function libHasFiles() { return Object.values(lib.groups || {}).some(a => a && a.length); }
+function cardNew(g) { return CARD_INFO[g] && !load("seen-" + g) && !libHasFiles(); }
+let cardNext = null;
+function explainCard(g, run) {
+  const c = CARD_INFO[g]; cardNext = () => { store("seen-" + g, "1"); run(); };
+  $("#cardT").textContent = c[0]; $("#cardP").innerHTML = "<p>" + c[1] + "</p>";
+  $("#cardDlg").showModal();
+}
+$("#cardGo").onclick = () => { $("#cardDlg").close(); if (cardNext) cardNext(); };
+$("#cardHow").onclick = () => { $("#cardDlg").close(); $("#howDlg").showModal(); };
+$("#howBtn").onclick = () => $("#howDlg").showModal();
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
+  const g = b.dataset.go;
+  if (b.classList.contains("hc") && cardNew(g)) return explainCard(g, () => goCard(g));
+  goCard(g);
+});
+function goCard(g) {
+  if (g === "dl" || g === "get") return showTab(g);
+  if (g === "browser") return openBrowser($("#homeUrl").value.trim());
+  if (g === "set") return $("#setBtn").click();
+  if (g !== "lib") { folder = g; store("folder", g); }
+  showTab("lib");
+}
+function renderHome() {
+  document.querySelectorAll("[data-n]").forEach(n => { const c = (lib.groups[n.dataset.n] || []).length; n.textContent = c || ""; });
+  const c = $("#dlCount"); $("#homeDl").textContent = c.hidden ? "" : c.textContent;
+}
+viewer.clear();
+showTab(tab);
+loadSettings(); refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.venv*/
+build/
+dist/
+__pycache__/
+DevTool/ffmpeg/
+ffmpeg/
+Cloud_Upload/
+Backup/
+Screenshots/
+app/config.json
+*.log
+*.exe
