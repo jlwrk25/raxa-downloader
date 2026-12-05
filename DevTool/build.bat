@@ -18,7 +18,7 @@ if exist "%ROOT%\app\config.json" (set CFG=--add-data "%ROOT%\app\config.json;."
   --name "RaXa Downloader" --icon "%ROOT%\app\icon.ico" ^
   --add-data "%ROOT%\app\static;static" %CFG% --paths "%ROOT%\app" ^
   --collect-all yt_dlp --collect-all webview ^
-  --hidden-import browser --hidden-import server --hidden-import manager --hidden-import scan --hidden-import files ^
+  --hidden-import browser --hidden-import server --hidden-import manager --hidden-import scan --hidden-import files --hidden-import stream ^
   --hidden-import pillow_heif --hidden-import psd_tools ^
   --distpath "%OUT%\dist" --workpath "%OUT%\work" --specpath "%OUT%" ^
   "%ROOT%\app\main.py" || goto :err

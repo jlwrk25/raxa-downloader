@@ -101,6 +101,8 @@ def make_handler(mgr: Manager):
                 return self._send(200, {"jobs": jobs})
             if path == "/api/settings":
                 return self._send(200, mgr.settings)
+            if path == "/api/stream":
+                return self._send(200, mgr.stream.info())
             if path == "/api/plan":
                 return self._send(200, mgr.plan_info())
             if path in ("/", "/index.html"):
@@ -114,6 +116,10 @@ def make_handler(mgr: Manager):
                 return self._media(fp=self._lib_path(q.get("p", "")) or "")
             if path == "/api/file-preview":
                 return self._preview(self._lib_path(q.get("p", "")))
+            if path == "/api/cover":
+                return self._cover(self._lib_path(q.get("p", "")))
+            if path == "/api/playlists":
+                return self._send(200, {"playlists": playlists_load()})
             if path == "/api/library":
                 return self._send(200, library(mgr))
             if path == "/api/pending":
@@ -134,6 +140,8 @@ def make_handler(mgr: Manager):
 
         def _lib_path(self, rel: str) -> str | None:
             """A file inside the Library folder (never outside it)."""
+            if not safe_rel(rel):
+                return None
             root = os.path.realpath(mgr.settings["download_dir"])
             fp = os.path.realpath(os.path.join(root, rel))
             if not fp.startswith(root + os.sep) or not os.path.isfile(fp):
@@ -148,6 +156,14 @@ def make_handler(mgr: Manager):
             except ValueError as e:
                 return self._send(415, {"error": str(e)})
             return self._send(200, open(png, "rb").read(), "image/png")
+
+        def _cover(self, fp):
+            """Cover art of a song: a picture next to it with the same name, or the one inside the file."""
+            png = fp and cover_image(fp)
+            if not png:
+                return self._send(404, {"error": "no cover"})
+            ext = os.path.splitext(png)[1].lower()
+            return self._send(200, open(png, "rb").read(), {".png": "image/png", ".webp": "image/webp"}.get(ext, "image/jpeg"))
 
         def _media(self, jid: str = "", fp: str | None = None):
             """Stream a file to the player, with Range support so seeking works."""
@@ -226,6 +242,22 @@ def make_handler(mgr: Manager):
                 if parts == ["api", "settings"]:
                     mgr.update_settings(body)
                     return self._send(200, mgr.settings)
+                if parts == ["api", "stream"]:
+                    return self._send(200, mgr.stream.set_enabled(bool(body.get("on"))))
+                if parts == ["api", "stream", "open"]:
+                    import webbrowser
+                    webbrowser.open("https://www.raxa1.app/stream/")
+                    return self._send(200, {"ok": True})
+                if parts == ["api", "stream", "signout"]:
+                    return self._send(200, mgr.stream.sign_out())
+                if parts == ["api", "stream", "retry"]:
+                    job = mgr.jobs.get(str(body.get("id", "")))
+                    if not job or job.status != "done":
+                        raise ValueError("File not found. It may have been moved or deleted.")
+                    if not mgr.stream.on:
+                        raise ValueError("Turn on Send to RaXa Stream in Settings first.")
+                    mgr.stream.enqueue(job)
+                    return self._send(200, {"ok": True})
                 if parts == ["api", "clear-finished"]:
                     mgr.clear_finished()
                     return self._send(200, {"ok": True})
@@ -258,6 +290,8 @@ def make_handler(mgr: Manager):
                     # open the RaXa Browser (a simple window with a Grab link button)
                     browser.open_site(mgr, str(body.get("url", "")), f"http://127.0.0.1:{PORT}/start")
                     return self._send(200, {"ok": True})
+                if parts == ["api", "playlists"]:
+                    return self._send(200, {"playlists": playlists_save(body.get("playlists") if isinstance(body, dict) else None)})
                 if parts == ["api", "pick-folder"]:
                     return self._send(200, {"path": pick_folder()})
                 if parts[:2] == ["api", "lib"] and len(parts) == 3:
@@ -321,6 +355,96 @@ def library(mgr: Manager) -> dict:
     for g in groups.values():
         g.sort(key=lambda f: f["mtime"], reverse=True)
     return {"root": root, "groups": groups}
+
+
+def safe_rel(rel: str) -> bool:
+    """A plain relative path: no drive, no leading slash, no '..'."""
+    if not rel or "\x00" in rel or os.path.isabs(rel) or os.path.splitdrive(rel)[0] or rel[0] in "/\\":
+        return False
+    return ".." not in re.split(r"[\\/]+", rel)
+
+
+# ---------- playlists (saved in the app's data folder as playlists.json) ----------
+_pl_lock = threading.Lock()
+
+
+def _pl_file() -> Path:
+    return data_dir() / "playlists.json"
+
+
+def playlists_load() -> list:
+    try:
+        data = json.loads(_pl_file().read_text("utf-8"))
+    except Exception:
+        return []
+    return _pl_clean(data.get("playlists") if isinstance(data, dict) else data)
+
+
+def _pl_clean(lists) -> list:
+    if not isinstance(lists, list):
+        raise ValueError("Bad playlists")
+    out = []
+    for pl in lists[:500]:
+        if not isinstance(pl, dict):
+            continue
+        name = str(pl.get("name", "")).strip()[:80] or "Playlist"
+        pid = re.sub(r"[^A-Za-z0-9_-]", "", str(pl.get("id", "")))[:40] or os.urandom(6).hex()
+        items = [str(p)[:1000] for p in (pl.get("items") or [])[:5000] if isinstance(p, str) and safe_rel(p)]
+        out.append({"id": pid, "name": name, "items": items})
+    return out
+
+
+def playlists_save(lists) -> list:
+    clean = _pl_clean(lists)
+    with _pl_lock:
+        f = _pl_file()
+        tmp = f.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"playlists": clean}, indent=1), "utf-8")
+        os.replace(tmp, f)
+    return clean
+
+
+# ---------- song covers ----------
+def _ffmpeg() -> str | None:
+    import shutil
+    here = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent
+    exe = "ffmpeg.exe" if sys.platform == "win32" else "ffmpeg"
+    for cand in (here / "ffmpeg", here / "ffmpeg" / "bin", here / "DevTool" / "ffmpeg"):
+        if (cand / exe).exists():
+            return str(cand / exe)
+    return shutil.which("ffmpeg")
+
+
+def cover_image(fp: str) -> str | None:
+    if files.view_type(fp) != "audio":
+        return None
+    stem = os.path.splitext(fp)[0]
+    for ext in (".jpg", ".jpeg", ".png", ".webp"):
+        if os.path.isfile(stem + ext):
+            return stem + ext
+    import hashlib
+    import subprocess
+    st = os.stat(fp)
+    key = hashlib.sha1(f"{fp}|{st.st_size}|{st.st_mtime}".encode()).hexdigest()[:20]
+    d = data_dir() / "covers"
+    out, none = d / (key + ".jpg"), d / (key + ".none")
+    if out.exists():
+        return str(out)
+    if none.exists():
+        return None
+    d.mkdir(parents=True, exist_ok=True)
+    ff = _ffmpeg()
+    if ff:
+        try:
+            subprocess.run([ff, "-v", "error", "-y", "-i", fp, "-map", "0:v:0", "-frames:v", "1", "-vf", "scale='min(800,iw)':-2", str(out)],
+                           timeout=15, capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except Exception:
+            pass
+    if out.exists() and out.stat().st_size > 0:
+        return str(out)
+    out.unlink(missing_ok=True)
+    none.write_text("")
+    return None
 
 
 def open_path(fp: str, select: bool = False):

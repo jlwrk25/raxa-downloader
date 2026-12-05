@@ -163,6 +163,9 @@ class Job:
     eta: int = 0
     filename: str = ""
     error: str = ""
+    stream: str = ""             # Send to RaXa Stream: "" | waiting | sending | sent | failed
+    stream_error: str = ""
+    stream_progress: float = 0.0
     added: float = field(default_factory=time.time)
     finished: float = 0.0
 
@@ -181,6 +184,8 @@ class Manager:
         self.license_checked = 0.0
         self.state_file = data_dir() / "state.json"
         self._load()
+        import stream
+        self.stream = stream.Stream(data_dir(), _CONFIG.get("google_client_id", ""), _CONFIG.get("google_client_secret", ""))
         self.wake = threading.Event()
         threading.Thread(target=self._scheduler, daemon=True).start()
         threading.Thread(target=self._autosave, daemon=True).start()
@@ -201,6 +206,8 @@ class Manager:
                 job = Job(**{k: v for k, v in j.items() if k in Job.__dataclass_fields__})
             except TypeError:
                 continue
+            if job.stream in ("waiting", "sending"):
+                job.stream, job.stream_error = "failed", "The app was closed during the upload."
             if job.status in ("downloading", "processing", "queued"):
                 job.status = "paused"  # app was closed mid-download; user can resume
                 job.speed = 0
@@ -781,6 +788,7 @@ class Manager:
                 job.finished = time.time()
                 if job.filename and os.path.exists(job.filename):
                     job.total = job.downloaded = os.path.getsize(job.filename)
+            self.stream.enqueue(job)
         except Exception as e:  # yt-dlp wraps our Cancelled in DownloadError
             flag = self.stop_flags.get(jid)
             with self.lock:
