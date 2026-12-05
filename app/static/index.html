@@ -85,8 +85,9 @@
   .linkbtn { border: 0; background: none; color: var(--accent); padding: 0 0 0 8px; font-weight: 600; font-size: 13px; }
 
   /* ---------- Library ---------- */
-  .lib { display: flex; height: 100%; }
-  .side { width: 310px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; flex-shrink: 0; }
+  .lib { display: flex; height: 100%; min-width: 0; overflow: hidden; }
+  html, body { overflow-x: hidden; }  /* 1.2.1: never scroll sideways (1.2.0 Library slid off-screen) */
+  .side { width: 380px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; flex-shrink: 0; }
   .folders { padding: 10px 8px 6px; }
   .folders a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; font-weight: 500; cursor: pointer; }
   .folders a span { margin-left: auto; color: var(--muted); font-weight: 400; }
@@ -96,28 +97,12 @@
   .f { display: flex; gap: 10px; align-items: center; padding: 7px 8px; border-radius: 8px; cursor: pointer; }
   .f:hover { background: var(--panel2); } .f.on { background: var(--soft); }
   .f .thumb { width: 56px; height: 32px; font-size: 13px; }
+  .thumb { position: relative; overflow: hidden; }
+  .thumb .timg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .thumb .tov { position: absolute; right: 3px; bottom: 3px; width: 14px; height: 14px; border-radius: 50%; background: rgba(11,26,58,.6); color: #fff; font: normal 7px/14px system-ui, sans-serif; text-align: center; }
   .f .nm { font-size: 13px; max-width: 200px; }
   .libfoot { padding: 8px 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
   .libfoot span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-  .viewer { flex: 1; min-width: 0; background: #0b0d12; color: #e6e8ee; display: flex; flex-direction: column; }
-  .vtop { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #222632; min-height: 54px; }
-  .vtop b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
-  .viewer button, .viewer select { background: #1b1e26; color: #e6e8ee; border-color: #2b2f3a; }
-  .viewer button:hover:not(:disabled) { border-color: #5b8cff; }
-  .stage { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; background: #000; }
-  .stage video, .stage img { width: 100%; height: 100%; object-fit: contain; outline: none; }
-  .stage img { background: repeating-conic-gradient(#1a1d24 0% 25%, #12141a 0% 50%) 50% / 24px 24px; }
-  .stage iframe { width: 100%; height: 100%; border: 0; background: #fff; }
-  .stage pre { width: 100%; height: 100%; margin: 0; padding: 16px 20px; overflow: auto; background: #0b0d12; color: #d6dae3; font: 13px/1.5 Consolas, ui-monospace, monospace; white-space: pre-wrap; word-break: break-word; }
-  .vnote { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(27,30,38,.92); color: #c8ccd6; font-size: 12px; padding: 4px 10px; border-radius: 6px; pointer-events: none; }
-  .vaudio { position: absolute; inset: 0 0 64px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; pointer-events: none; text-align: center; padding: 20px; }
-  .vaudio .disc { width: 170px; height: 170px; border-radius: 50%; background: radial-gradient(circle, #0b0d12 14%, #f97316 15%, #9a3412 68%, #fdba74 100%); box-shadow: 0 10px 50px rgba(249,115,22,.35); }
-  .vaudio.playing .disc { animation: rot 6s linear infinite; }
-  .vaudio div:last-child { font-size: 18px; font-weight: 600; max-width: 80%; }
-  .vmsg { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; text-align: center; padding: 20px; background: #0b0d12; color: #9aa1ae; }
-  .vmsg b { color: #e6e8ee; font-size: 16px; }
-  .vkeys { font-size: 11px; color: #6b7280; padding: 6px 14px; border-top: 1px solid #222632; }
 
   dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); width: min(500px, 92vw); padding: 20px; }
   dialog::backdrop { background: rgba(0,0,0,.4); }
@@ -127,7 +112,7 @@
   .hint { font-size: 12px; color: var(--muted); }
   .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 99; }
   .toast.on { opacity: 1; }
-  @media (max-width: 900px) { .hide-sm { display: none; } .side { width: 240px; } .q .n { width: 160px; } header h1 { display: none; } }
+  @media (max-width: 900px) { .hide-sm { display: none; } .side { width: 300px; } .q .n { width: 160px; } header h1 { display: none; } }
 
   /* ---------- RaXa Downloader: dark blue, RaXa layout and font ---------- */
   :root { --bg: #f3f3f1; --panel: #ffffff; --panel2: #f7f7f5; --text: #1c1f21; --muted: #6b6f73; --line: #e3e3df;
@@ -168,7 +153,7 @@
   .grab { display: flex; gap: 8px; width: min(720px, 100%); }
   .grab input { flex: 1; min-width: 0; padding: 14px 18px; border-radius: 999px; font-size: 15px; }
   .grab button { border-radius: 999px; padding: 0 24px; font-size: 15px; }
-  .orbit { position: relative; width: 760px; height: 430px; margin-top: 18px; flex-shrink: 0; }
+  .orbit { position: relative; width: 760px; height: 440px; margin-top: 18px; flex-shrink: 0; }
   .ring { position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%;
     border: 2px dashed rgba(255,255,255,.22); }
   .ring::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 5px solid transparent;
@@ -184,14 +169,24 @@
   .hc small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
   .hc .n { margin-left: auto; padding-left: 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .hc.c-top { left: 50%; top: 0; transform: translateX(-50%); } .hc.c-top:hover { transform: translate(-50%, -2px); }
-  .hc.c-l { left: 0; top: 120px; } .hc.c-r { right: 0; top: 150px; }
-  .hc.c-bl { left: 40px; top: 300px; } .hc.c-br { right: 40px; top: 320px; }
+  .hc.c-l { left: 0; top: 104px; } .hc.c-r { right: 0; top: 104px; }
+  .hc.c-bl { left: 0; top: 268px; } .hc.c-br { right: 0; top: 268px; }
+  .orbit .hc { width: 230px; min-width: 0; }
+  .hc.c-bot { left: 50%; top: 372px; transform: translateX(-50%); } .hc.c-bot:hover { transform: translate(-50%, -2px); }
   .homeact { display: flex; gap: 10px; align-items: center; margin-top: 14px; color: var(--muted); }
   .homeact button { border-radius: 999px; padding: 10px 22px; }
   .homenote { margin-top: 16px; font-size: 12px; color: #7f8db2; }
   /* small window: same home, pandas stay in the centre with the cards around them, just scaled down (John 2026-12-05) */
   @media (max-width: 820px) { .orbit { zoom: .78; } }
   @media (max-width: 640px) { .orbit { zoom: .6; } }
+  /* short window (about 1085x680): tighter text and a smaller orbit, so Home never scrolls (1.2.1) */
+  @media (max-height: 820px) {
+    .home { padding: 18px 24px 14px; } .homelogo { height: 40px; margin-bottom: 10px; }
+    .home h2 { font-size: 30px; } .home .lead { margin: 4px 0 12px; }
+    .orbit { margin-top: 10px; zoom: .86; } .homeact { margin-top: 8px; } .homenote { margin-top: 8px; }
+  }
+  @media (max-height: 700px) { .orbit { zoom: .76; } }
+  @media (max-height: 600px) { .orbit { zoom: .62; } }
   header img.logo { cursor: pointer; }
   body.athome header { display: none; }
   .homelogo { height: 54px; margin-bottom: 18px; }
@@ -212,6 +207,8 @@
   .hc { background: rgba(255,255,255,.92); border-color: #e3e7f0; color: #0b1a3a; box-shadow: 0 12px 28px rgba(11,26,58,.08); }
   .hc:hover:not(:disabled) { border-color: #1e40af; }
   .hc .hi { background: #e8eefc; color: #1e40af; }
+  .hc.c-stream .hi { background: #fdecf0; color: #be123c; }
+  .hc .on-dot { width: 8px; height: 8px; border-radius: 50%; background: #be123c; margin-left: auto; flex-shrink: 0; }
   .homeact button:not(.primary) { background: #fff; }
   .homenote { color: #8a93a6; }
   /* the website opener (built-in browser bar) */
@@ -249,8 +246,6 @@
   .homeact .linkish { background: none !important; border: 0; color: #1e40af; text-decoration: underline; padding: 10px 6px; }
   /* ---------- Media player (2026-12-05) ---------- */
   .ico { width: 18px; height: 18px; display: block; flex-shrink: 0; }
-  .orbit { height: 490px; }
-  .hc.c-bot { left: 50%; top: 416px; transform: translateX(-50%); } .hc.c-bot:hover { transform: translate(-50%, -2px); }
   /* Library: tick items, play one */
   .f .tick { margin: 0; flex-shrink: 0; }
   .f .nm { max-width: none; }
@@ -263,8 +258,17 @@
   .selbar .r { display: flex; align-items: center; font-size: 13px; font-weight: 600; }
   .selbar .lk { margin-left: auto; border: 0; background: none; color: #1e40af; padding: 0; font-weight: 500; font-size: 13px; }
   .selbar .b { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  /* Player screen */
-  .pl { display: flex; gap: 16px; height: 100%; padding: 16px; }
+  /* Player pane inside the Library (1.2.1: the separate Player tab is gone) */
+  .ppane { flex: 1; min-width: 0; display: flex; padding: 16px; }
+  .pbar { display: flex; align-items: center; gap: 6px; padding: 8px 10px 8px 16px; border-bottom: 1px solid var(--line); min-height: 52px; }
+  .pbar b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  .pbar select { padding: 4px 8px; font-size: 12.5px; }
+  .pb.sm { width: 32px; height: 32px; } .pb.sm .ico { width: 17px; height: 17px; }
+  .pstage iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+  .pstage pre { width: 100%; height: 100%; margin: 0; padding: 16px 20px; overflow: auto; background: #fff; color: #1d2330; font: 13px/1.5 Consolas, ui-monospace, monospace; white-space: pre-wrap; word-break: break-word; }
+  .pnote { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(11,26,58,.85); color: #e6e8ee; font-size: 12px; padding: 4px 10px; border-radius: 6px; pointer-events: none; }
+  .side .pseg { flex-shrink: 0; }
+  @media (max-width: 1000px) { .pslide span { display: none; } .pvol { width: 60px; } }
   .pmain { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
   .pmain:fullscreen { border: 0; border-radius: 0; }
   .pstage { flex: 1; min-height: 0; position: relative; background: #0b0d12; display: flex; align-items: center; justify-content: center; }
@@ -297,7 +301,6 @@
   .pslide { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-right: 6px; white-space: nowrap; }
   .pslide select { padding: 3px 6px; }
   .pvol { width: 90px; margin-right: 4px !important; }
-  .pside { width: 330px; flex-shrink: 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
   .pseg { display: flex; gap: 4px; padding: 10px; border-bottom: 1px solid var(--line); }
   .pseg a { flex: 1; text-align: center; padding: 7px; border-radius: 8px; color: var(--muted); font-weight: 500; cursor: pointer; }
   .pseg a.on { background: #0b1a3a; color: #fff; }
@@ -329,7 +332,7 @@
   .addl { display: grid; gap: 6px; margin: 12px 0 4px; max-height: 260px; overflow: auto; }
   .addl button { display: flex; justify-content: space-between; gap: 10px; text-align: left; padding: 10px 12px; }
   .addl button small { color: var(--muted); }
-  @media (max-width: 900px) { .pside { width: 260px; } .pslide span, .pvol { display: none; } }
+  @media (max-width: 900px) { .pslide span, .pvol { display: none; } }
   /* ---------- Send to RaXa Stream ---------- */
   .stbox { margin-top: 16px; padding: 14px; border: 1px solid #e3e7f0; border-radius: 12px; background: #f8f9fc; }
   .strow { display: flex; align-items: center; gap: 12px; }
@@ -365,7 +368,6 @@
     <a data-tab="home">Home</a>
     <a data-tab="get">Get files</a>
     <a data-tab="lib">Library</a>
-    <a data-tab="player">Player</a>
     <a data-tab="dl">Downloads <span class="cnt" id="dlCount" hidden></span></a>
   </nav>
   <span class="sp"></span>
@@ -391,8 +393,9 @@
       <button class="hc c-l" data-go="Videos"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="2.5"/><path d="M16 10l5-3v10l-5-3"/></svg></span><span><b>Videos</b><small>Your saved videos</small></span><span class="n" data-n="Videos"></span></button>
       <button class="hc c-r" data-go="Images"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span><span><b>Photos</b><small>Your saved photos</small></span><span class="n" data-n="Images"></span></button>
       <button class="hc c-bl" data-go="Audio"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></span><span><b>Audio</b><small>Your saved sounds</small></span><span class="n" data-n="Audio"></span></button>
+      <button class="hc c-bot c-stream" data-go="stream"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/></svg></span><span><b>RaXa Stream</b><small>Send to your phone</small></span><span class="on-dot" id="homeSt" title="Send to RaXa Stream is on" hidden></span></button>
       <button class="hc c-br" data-go="get"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg></span><span><b>Get files</b><small>Choose and download</small></span><span class="n" id="homeDl"></span></button>
-      <button class="hc c-bot" data-go="player"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg></span><span><b>Player</b><small>Play videos, music, photos</small></span></button>
+
     </div>
     <div class="homeact"><button class="primary" data-go="lib">Open Library</button> or <button data-go="set">Settings</button><button class="linkish" id="howBtn">How it works</button></div>
     <div class="homenote">Only download what you own or have the right to use.</div>
@@ -432,68 +435,19 @@
 <section class="view" id="v-lib" hidden>
   <div class="lib">
     <aside class="side">
-      <div class="stbanner" id="stBanner" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/></svg><a href="https://www.raxa1.app/stream/" target="_blank" rel="noopener">Watch these on your phone in RaXa Stream</a><button type="button" id="stBannerX" title="Hide" aria-label="Hide">✕</button></div>
-      <div class="folders" id="folders"></div>
-      <input class="search" id="libSearch" placeholder="🔍 Search files">
-      <div class="files" id="libFiles"></div>
-      <div class="selbar" id="selBar" hidden>
-        <div class="r"><span id="selN"></span><button class="lk" id="selClear">Clear</button></div>
-        <div class="b"><button class="primary" id="selPlay">Play</button><button id="selAdd">Add to playlist</button></div>
-      </div>
-      <div class="libfoot"><span id="libRoot"></span><button id="libOpenRoot" title="Open the Library folder">📂</button></div>
-    </aside>
-    <section class="viewer" id="viewer">
-      <div class="vtop">
-        <button id="vPrev" title="Previous (P)">⏮</button><button id="vNext" title="Next (N)">⏭</button>
-        <b id="vTitle"></b>
-        <select id="vRate" title="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
-        <select id="vConv" title="Save a copy in another format"><option value="">Convert to…</option><option value="png">PNG</option><option value="jpg">JPG</option><option value="webp">WebP</option></select>
-        <button id="vExt" title="Open in your default app">↗ Open externally</button>
-        <button id="vFolder" title="Show in folder">📂</button>
-        <button id="vDel" title="Delete file">🗑</button>
-      </div>
-      <div class="stage" id="stage">
-        <video id="vVideo" controls playsinline preload="metadata" hidden></video>
-        <img id="vImg" alt="" hidden>
-        <iframe id="vPdf" title="Document" hidden></iframe>
-        <pre id="vText" hidden></pre>
-        <div class="vaudio" id="vAudio" hidden><div class="disc"></div><div id="vAudioTitle"></div></div>
-        <div class="vnote" id="vNote" hidden></div>
-        <div class="vmsg" id="vMsg"><b id="vMsgT">Pick a file on the left</b><span id="vMsgS">Videos play here, music gets an audio player, pictures open in the image viewer.</span><button id="vMsgBtn" hidden>↗ Open in default app</button></div>
-      </div>
-      <div class="vkeys">Space pause · ←/→ 5s · ↑/↓ volume · M mute · F full screen · N/P next/previous</div>
-    </section>
-  </div>
-</section>
-
-<!-- ================= Player ================= -->
-<section class="view" id="v-player" hidden>
-  <div class="pl">
-    <div class="pmain" id="pMain">
-      <div class="pstage" id="pStage">
-        <video id="pVideo" playsinline preload="metadata" hidden></video>
-        <img id="pImg" class="photo" alt="" hidden>
-        <div class="pcover" id="pCover" hidden><div class="art" id="pArt"></div><b id="pCoverT"></b></div>
-        <div class="pmsg" id="pMsg"><b id="pMsgT">Nothing playing</b><span id="pMsgS">In the Library, tick videos, songs or photos and press Play. Or pick a playlist on the right.</span><button id="pMsgGo">Open Library</button></div>
-      </div>
-      <div class="pctl">
-        <div class="pseek"><span id="pCurT">0:00</span><input type="range" id="pSeek" min="0" max="1000" value="0" aria-label="Seek"><span id="pDurT">0:00</span></div>
-        <div class="pbtns">
-          <button class="pb" id="pShuf" title="Shuffle"></button>
-          <button class="pb" id="pPrev" title="Previous (←)"></button>
-          <button class="pb big" id="pPlay" title="Play / pause (Space)"></button>
-          <button class="pb" id="pNext" title="Next (→)"></button>
-          <button class="pb" id="pRep" title="Repeat: off"></button>
-          <div class="pnow"><b id="pNowT"></b><small id="pNowS"></small></div>
-          <label class="pslide" id="pSlideW"><span>Photo every</span><select id="pSlide" title="Slideshow speed"><option value="3">3 s</option><option value="5">5 s</option><option value="10">10 s</option></select></label>
-          <button class="pb" id="pMute" title="Mute"></button><input type="range" id="pVol" class="pvol" min="0" max="100" value="100" aria-label="Volume">
-          <button class="pb" id="pFull" title="Full screen (F)"></button>
+      <div class="pseg"><a data-ps="f" class="on">Files</a><a data-ps="q">Up next</a><a data-ps="pl">Playlists</a></div>
+      <div class="pcol" id="psF">
+        <div class="stbanner" id="stBanner" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/></svg><a href="https://www.raxa1.app/stream/" target="_blank" rel="noopener">Watch these on your phone in RaXa Stream</a><button type="button" id="stBannerX" title="Hide" aria-label="Hide">✕</button></div>
+        <div class="folders" id="folders"></div>
+        <input class="search" id="libSearch" placeholder="🔍 Search files">
+        <div class="files" id="libFiles"></div>
+        <div class="selbar" id="selBar" hidden>
+          <div class="r"><span id="selN"></span><button class="lk" id="selClear">Clear</button></div>
+          <div class="b"><button class="primary" id="selPlay">Play</button><button id="selAdd">Add to playlist</button></div>
         </div>
+        <div class="libfoot"><span id="libRoot"></span><button id="libOpenRoot" title="Open the Library folder">📂</button></div>
       </div>
-    </div>
-    <aside class="pside">
-      <div class="pseg"><a data-ps="q" class="on">Up next</a><a data-ps="pl">Playlists</a></div>
-      <div class="pcol" id="psQ">
+      <div class="pcol" id="psQ" hidden>
         <div class="phd"><div><b id="pQTitle">Up next</b><small id="pQSub"></small></div><button id="pSaveAs">Save as playlist</button><button id="pClear">Clear</button></div>
         <div class="plist" id="pQueue"></div>
       </div>
@@ -502,6 +456,41 @@
         <div class="plist" id="pLists"></div>
       </div>
     </aside>
+    <section class="ppane">
+      <div class="pmain" id="pMain">
+        <div class="pbar" id="pBar" hidden>
+          <b id="pTitle"></b>
+          <select id="pRate" title="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+          <select id="pConv" title="Save a copy in another format"><option value="">Convert to…</option><option value="png">PNG</option><option value="jpg">JPG</option><option value="webp">WebP</option></select>
+          <button class="pb sm" id="pExt" title="Open in your default app"></button>
+          <button class="pb sm" id="pFolder" title="Show in folder"></button>
+          <button class="pb sm" id="pDel" title="Delete file"></button>
+        </div>
+        <div class="pstage" id="pStage">
+          <video id="pVideo" playsinline preload="metadata" hidden></video>
+          <img id="pImg" class="photo" alt="" hidden>
+          <div class="pcover" id="pCover" hidden><div class="art" id="pArt"></div><b id="pCoverT"></b></div>
+          <iframe id="pPdf" title="Document" hidden></iframe>
+          <pre id="pText" hidden></pre>
+          <div class="pnote" id="pNote" hidden></div>
+          <div class="pmsg" id="pMsg"><b id="pMsgT">Pick a file on the left</b><span id="pMsgS"></span><button id="pMsgBtn" hidden>Open in your default app</button></div>
+        </div>
+        <div class="pctl">
+          <div class="pseek"><span id="pCurT">0:00</span><input type="range" id="pSeek" min="0" max="1000" value="0" aria-label="Seek"><span id="pDurT">0:00</span></div>
+          <div class="pbtns">
+            <button class="pb" id="pShuf" title="Shuffle"></button>
+            <button class="pb" id="pPrev" title="Previous (←)"></button>
+            <button class="pb big" id="pPlay" title="Play / pause (Space)"></button>
+            <button class="pb" id="pNext" title="Next (→)"></button>
+            <button class="pb" id="pRep" title="Repeat: off"></button>
+            <div class="pnow"><b id="pNowT"></b><small id="pNowS"></small></div>
+            <label class="pslide" id="pSlideW"><span>Photo every</span><select id="pSlide" title="Slideshow speed"><option value="3">3 s</option><option value="5">5 s</option><option value="10">10 s</option></select></label>
+            <button class="pb" id="pMute" title="Mute"></button><input type="range" id="pVol" class="pvol" min="0" max="100" value="100" aria-label="Volume">
+            <button class="pb" id="pFull" title="Full screen (F)"></button>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 </section>
 
@@ -540,6 +529,17 @@
       <div class="stmeta" id="stMeta"></div>
     </div>
     <div class="row"><button type="button" id="quitBtn" style="margin-right:auto">Quit app</button><button value="cancel" formnovalidate>Cancel</button><button value="save" class="primary">Save</button></div>
+  </form>
+</dialog>
+<dialog id="stDlg">
+  <form method="dialog">
+    <h3 style="margin:0">RaXa Stream</h3>
+    <div class="hint" style="margin-top:6px">Each finished download is also saved to a "RaXa Stream" folder in your Google Drive, so you can watch it on your phone.</div>
+    <div class="stbox">
+      <div class="strow"><div class="t"><b>Send to RaXa Stream</b><small id="stDlgEmail"></small></div>
+      <button type="button" class="sw" id="stSw2" role="switch" aria-checked="false" aria-label="Send to RaXa Stream"></button></div>
+    </div>
+    <div class="row"><button type="button" id="stDlgOut" style="margin-right:auto">Sign out</button><button value="cancel">Close</button><button type="button" class="primary" id="stDlgOpen">Open RaXa Stream</button></div>
   </form>
 </dialog>
 <dialog id="planDlg">
@@ -619,10 +619,9 @@ function showTab(t) {
   tab = t; store("tab", t);
   document.body.classList.toggle("athome", t === "home");
   document.querySelectorAll("[data-tab]").forEach(a => a.classList.toggle("on", a.dataset.tab === t));
-  for (const v of ["home", "get", "lib", "player", "dl"]) $("#v-" + v).hidden = v !== t;
-  if (t === "lib" || t === "home" || t === "player") refreshLibrary();
-  if (t !== "lib") viewer.pause();
-  if (t !== "player") plLeave();
+  for (const v of ["home", "get", "lib", "dl"]) $("#v-" + v).hidden = v !== t;
+  if (t === "lib" || t === "home") refreshLibrary();
+  if (t !== "lib") plLeave();
 }
 document.querySelectorAll("[data-tab]").forEach(a => a.onclick = () => showTab(a.dataset.tab));
 
@@ -803,6 +802,14 @@ let libLoaded = false, libx = new Map();   // libx: every playable file by path 
 const ticked = new Set();                  // files ticked in the Library, in the order they were ticked
 const MEDIA_GROUPS = ["Videos", "Audio", "Images"];
 const bgUrl = u => "url('" + u.replace(/'/g, "%27") + "')";
+// small picture for a file: video frame, song cover or the photo (made by the app, cached); the icon shows until it loads
+function thumbHtml(f) {
+  const k = KIND_OF_VIEW[f.view] || "file";
+  if (k === "file" || !f.p) return `<div class="thumb k-${k}">${ICON[k] || ICON.file}</div>`;
+  const u = /\.svg$/i.test(f.p) ? "/api/file?p=" + encodeURIComponent(f.p) : "/api/thumb?p=" + encodeURIComponent(f.p);
+  const badge = k === "video" ? `<i class="tov">${ICON.video}</i>` : k === "audio" ? `<i class="tov">${ICON.audio}</i>` : "";
+  return `<div class="thumb k-${k}">${ICON[k]}<img class="timg" src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">${badge}</div>`;
+}
 async function refreshLibrary() {
   try { lib = await api("library"); } catch { return; }
   libLoaded = true;
@@ -821,14 +828,12 @@ function renderLibrary() {
   const allOn = items.length > 0 && items.every(f => ticked.has(f.p));
   $("#libFiles").innerHTML = (media && items.length ? `<label class="libsel"><input type="checkbox" id="libAll" ${allOn ? "checked" : ""}> Select all</label>` : "") + (items.map(f => {
     const k = KIND_OF_VIEW[f.view] || "file";
-    const thumb = f.view === "image" ? `style="background-image:${esc(bgUrl("/api/file?p=" + encodeURIComponent(f.p)))}"` : "";
-    return `<div class="f ${libSel === f.p ? "on" : ""}" data-p="${esc(f.p)}">${media ? `<input type="checkbox" class="tick" title="Select" ${ticked.has(f.p) ? "checked" : ""}>` : ""}<div class="thumb k-${k}" ${thumb}>${thumb ? "" : ICON[k]}</div>
-      <div style="min-width:0;flex:1"><div class="nm" title="${esc(f.name)}">${esc(f.name)}</div><div class="sub">${esc((f.name.split(".").pop() || "").toUpperCase())} · ${fmtSize(f.size)}</div></div>${media ? `<button class="fplay" title="Play in the Player">${SV(IC.play)}</button>` : ""}</div>`;
+    return `<div class="f ${libSel === f.p ? "on" : ""}" data-p="${esc(f.p)}">${media ? `<input type="checkbox" class="tick" title="Select" ${ticked.has(f.p) ? "checked" : ""}>` : ""}${thumbHtml(f)}
+      <div style="min-width:0;flex:1"><div class="nm" title="${esc(f.name)}">${esc(f.name)}</div><div class="sub">${esc((f.name.split(".").pop() || "").toUpperCase())} · ${fmtSize(f.size)}</div></div>${media ? `<button class="fplay" title="Play">${SV(IC.play)}</button>` : ""}</div>`;
   }).join("") || `<div class="sub" style="padding:16px 8px">No ${(FOLDER_NAME[folder] || folder).toLowerCase()} yet.</div>`);
   $("#selBar").hidden = !ticked.size;
   $("#selN").textContent = `${ticked.size} selected`;
   $("#libRoot").textContent = lib.root; $("#libRoot").title = lib.root;
-  updateNav();
   renderHome();
 }
 $("#folders").onclick = e => { const a = e.target.closest("[data-g]"); if (a) { folder = a.dataset.g; store("folder", folder); renderLibrary(); } };
@@ -838,7 +843,6 @@ $("#libFiles").onclick = e => {
   if (e.target.closest(".libsel")) return;
   const d = e.target.closest("[data-p]"); if (!d) return;
   if (e.target.classList.contains("tick")) { e.target.checked ? ticked.add(d.dataset.p) : ticked.delete(d.dataset.p); return renderLibrary(); }
-  if (e.target.closest(".fplay")) return plPlayList([d.dataset.p]);
   openLib(d.dataset.p);
 };
 $("#selClear").onclick = () => { ticked.clear(); renderLibrary(); };
@@ -846,15 +850,17 @@ $("#selPlay").onclick = () => { const ps = [...ticked]; ticked.clear(); renderLi
 $("#selAdd").onclick = () => addToPlaylist([...ticked]);
 $("#libOpenRoot").onclick = () => api("open-folder", {});
 
+// Clicking a file: videos, music and photos play in the pane on the right (the folder becomes "Up next");
+// PDFs and text files open in the same pane.
 function openLib(p) {
   const f = Object.values(lib.groups).flat().find(x => x.p === p); if (!f) return;
   libSel = p;
-  const enc = encodeURIComponent(p);
-  viewer.open({key: "lib:" + p, title: f.name, view: f.view, src: "/api/file?p=" + enc, preview: "/api/file-preview?p=" + enc,
-    actions: {ext: () => api("lib/open", {p}), folder: () => api("lib/folder", {p}),
-      del: async () => { if (!window.confirm(`Delete “${f.name}” from your computer?`)) return; await api("lib/delete", {p}); viewer.clear(); libSel = null; refreshLibrary(); },
-      convert: async fmt => { const r = await api("lib/convert", {p, format: fmt}); toast("Saved " + fileName(r.p)); await refreshLibrary(); }}});
-  renderLibrary();
+  if (PKIND(f.view)) {
+    const items = libItems().filter(x => PKIND(x.view)).map(x => x.p);
+    PL.photoPaused = true;   // one photo clicked: show it; Play starts the slideshow
+    plPlayList(items.includes(p) ? items : [p], null, p);
+  } else docShow({p, name: f.name, view: f.view});
+  plMark();
 }
 async function openJob(j) {
   showTab("lib");
@@ -864,134 +870,15 @@ async function openJob(j) {
   if (root && fn.startsWith(root)) {
     const p = fn.slice(root.length + 1);
     const g = Object.entries(lib.groups).find(([, list]) => list.some(x => x.p === p));
-    if (g) { folder = g[0]; store("folder", folder); }
+    if (g) { folder = g[0]; store("folder", folder); renderLibrary(); }
     return openLib(p);
   }
   // saved outside the Library: open it by download id
-  libSel = null; renderLibrary();
-  viewer.open({key: "job:" + j.id, title: j.title || fileName(fn), view: j.view, src: "/api/media/" + j.id, preview: "/api/preview/" + j.id,
-    actions: {ext: () => api("open-file", {id: j.id}), folder: () => api("open-folder", {id: j.id}), del: null,
-      convert: async fmt => { const r = await api("convert", {id: j.id, format: fmt}); toast("Saved " + fileName(r.filename)); refresh(); }}});
+  libSel = null; plMark();
+  const it = {p: null, job: j.id, name: j.title || fileName(fn), view: j.view, src: "/api/media/" + j.id, preview: "/api/preview/" + j.id};
+  PKIND(it.view) ? plPlayItems([it]) : docShow(it);
 }
-function step(d) {
-  const items = libItems(), i = items.findIndex(f => f.p === libSel);
-  if (i >= 0 && items[i + d]) openLib(items[i + d].p);
-}
-function updateNav() {
-  const items = libItems(), i = items.findIndex(f => f.p === libSel);
-  $("#vPrev").disabled = i <= 0; $("#vNext").disabled = i < 0 || i >= items.length - 1;
-}
-
-// ================= viewer: video player, audio player, image viewer (+ PDF/text) =================
-const vid = $("#vVideo");
-const viewer = {
-  cur: null,
-  isMedia() { return !!this.cur && (this.cur.view === "video" || this.cur.view === "audio"); },
-  savePos() {
-    if (!this.isMedia() || !vid.duration) return;
-    const t = vid.currentTime;
-    store("pos_" + this.cur.key, t > 5 && t < vid.duration - 5 ? String(t) : undefined);
-  },
-  pause() { if (!vid.paused) vid.pause(); },
-  hideAll() { for (const id of ["vVideo", "vImg", "vPdf", "vText", "vAudio", "vNote", "vMsg", "vMsgBtn"]) $("#" + id).hidden = true; },
-  clear() {
-    this.savePos(); this.cur = null;
-    vid.pause(); vid.removeAttribute("src"); vid.load();
-    this.hideAll();
-    $("#vPdf").removeAttribute("src"); $("#vImg").removeAttribute("src");
-    $("#vMsg").hidden = false; $("#vMsgT").textContent = "Pick a file on the left";
-    $("#vMsgS").textContent = "Videos play here, music gets an audio player, pictures open in the image viewer.";
-    $("#vTitle").textContent = ""; this.controls();
-  },
-  controls() {
-    const c = this.cur, media = this.isMedia(), img = !!c && (c.view === "image" || c.view === "convert");
-    $("#vRate").hidden = !media; $("#vConv").hidden = !img; $("#vConv").value = "";
-    for (const id of ["vExt", "vFolder"]) $("#" + id).hidden = !c;
-    $("#vDel").hidden = !(c && c.actions.del);
-  },
-  fail(msg) {
-    $("#vMsg").hidden = false; $("#vMsgBtn").hidden = false;
-    $("#vMsgT").textContent = this.isMedia() ? "This file can't play inside the app." : "This file can't be shown inside the app.";
-    $("#vMsgS").textContent = msg || "Its format isn't supported here. Your default app can open it.";
-    $("#vAudio").hidden = true; $("#vNote").hidden = true;
-  },
-  open(o) {
-    plPause();
-    this.savePos();
-    this.cur = o;
-    $("#vTitle").textContent = o.title;
-    this.hideAll(); this.controls();
-    const media = this.isMedia();
-    if (!media) { vid.pause(); vid.removeAttribute("src"); vid.load(); }
-    $("#vPdf").removeAttribute("src");
-    if (!o.view) return this.fail("This kind of file can't be previewed. Your default app can open it.");
-    if (media) {
-      vid.hidden = false;
-      $("#vAudio").hidden = o.view !== "audio";   // music gets the audio player, never a blank video
-      $("#vAudioTitle").textContent = o.title;
-      vid.src = o.src; vid.playbackRate = +$("#vRate").value;
-      const pos = +load("pos_" + o.key);
-      vid.onloadedmetadata = () => { if (pos && pos < vid.duration - 5) { vid.currentTime = pos; toast("Resumed where you left off"); } };
-      vid.play().catch(() => {}); vid.focus();
-    } else if (o.view === "image" || o.view === "convert") {
-      $("#vImg").hidden = false;
-      $("#vImg").src = o.view === "convert" ? o.preview : o.src;
-      if (o.view === "convert") { $("#vNote").textContent = "Shown as a PNG preview. Use “Convert to” to save a copy."; $("#vNote").hidden = false; }
-    } else if (o.view === "pdf") {
-      $("#vPdf").hidden = false; $("#vPdf").src = o.src;
-    } else if (o.view === "text") {
-      $("#vText").hidden = false; $("#vText").textContent = "Loading…";
-      fetch(o.src, {headers: {Range: "bytes=0-1999999"}}).then(r => r.text()).then(t => { if (this.cur === o) $("#vText").textContent = t; }).catch(() => this.fail());
-    }
-  },
-};
-vid.onplay = () => $("#vAudio").classList.add("playing");
-vid.onpause = () => { $("#vAudio").classList.remove("playing"); viewer.savePos(); };
-vid.onended = () => {
-  if (viewer.cur) store("pos_" + viewer.cur.key);
-  const items = libItems(), i = items.findIndex(f => f.p === libSel);
-  const nxt = i >= 0 && items.slice(i + 1).find(f => f.view === "video" || f.view === "audio");
-  if (nxt) openLib(nxt.p);
-};
-vid.onerror = () => { if (vid.getAttribute("src") && !vid.hidden) viewer.fail(); };
-$("#vImg").onerror = async () => {
-  if (!$("#vImg").getAttribute("src") || $("#vImg").hidden) return;
-  let msg; if (viewer.cur && viewer.cur.view === "convert") { try { msg = (await (await fetch(viewer.cur.preview)).json()).error; } catch {} }
-  viewer.fail(msg);
-};
-setInterval(() => { if (!vid.paused) viewer.savePos(); }, 5000);
-window.addEventListener("beforeunload", () => viewer.savePos());
-$("#vRate").onchange = e => { vid.playbackRate = +e.target.value; };
-$("#vPrev").onclick = () => step(-1); $("#vNext").onclick = () => step(1);
-$("#vExt").onclick = $("#vMsgBtn").onclick = () => { if (viewer.cur) { vid.pause(); viewer.cur.actions.ext().catch(err => toast(err.message)); } };
-$("#vFolder").onclick = () => viewer.cur && viewer.cur.actions.folder();
-$("#vDel").onclick = () => viewer.cur && viewer.cur.actions.del && viewer.cur.actions.del().catch(err => toast(err.message));
-$("#vConv").onchange = async e => {
-  const fmt = e.target.value; if (!fmt || !viewer.cur) return;
-  e.target.disabled = true; toast("Converting…");
-  try { await viewer.cur.actions.convert(fmt); } catch (err) { toast(err.message); }
-  e.target.disabled = false; e.target.value = "";
-};
-const fullscreen = () => document.fullscreenElement ? document.exitFullscreen() : $("#stage").requestFullscreen().catch(() => {});
-vid.ondblclick = fullscreen; $("#vImg").ondblclick = fullscreen;
-
-document.addEventListener("keydown", e => {
-  if (tab !== "lib" || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.altKey || e.metaKey) return;
-  const k = e.key.toLowerCase(), handled = () => { e.preventDefault(); e.stopImmediatePropagation(); };
-  if (k === "n") { handled(); step(1); }
-  else if (k === "p") { handled(); step(-1); }
-  else if (k === "f" && viewer.cur) { handled(); fullscreen(); }
-  else if (!viewer.isMedia()) {
-    if (k === "arrowdown" || k === "arrowright") { handled(); step(1); }
-    else if (k === "arrowup" || k === "arrowleft") { handled(); step(-1); }
-  }
-  else if (k === " " || k === "k") { handled(); vid.paused ? vid.play() : vid.pause(); }
-  else if (k === "arrowright") { handled(); vid.currentTime = Math.min(vid.duration || 0, vid.currentTime + 5); }
-  else if (k === "arrowleft") { handled(); vid.currentTime = Math.max(0, vid.currentTime - 5); }
-  else if (k === "arrowup") { handled(); vid.volume = Math.min(1, vid.volume + 0.1); }
-  else if (k === "arrowdown") { handled(); vid.volume = Math.max(0, vid.volume - 0.1); }
-  else if (k === "m") { handled(); vid.muted = !vid.muted; }
-}, true);
+function plMark() { document.querySelectorAll("#libFiles .f").forEach(d => d.classList.toggle("on", d.dataset.p === libSel)); }
 
 // ================= Player: one stage for videos, music and photos (slideshow), a queue and saved playlists =================
 const SV = d => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -1008,7 +895,9 @@ const IC = {
   up: '<path d="M6 15l6-6 6 6"/>', down: '<path d="M6 9l6 6 6-6"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
   note: '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
   list: '<path d="M4 6h12M4 12h12M4 18h8"/><path d="M17 15v6l4-3z" fill="currentColor"/>',
-  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', trash: '<path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  folder: '<path d="M3.5 7a1.5 1.5 0 0 1 1.5-1.5h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/>', trash: '<path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13"/>',
 };
 const PKIND = v => v === "video" || v === "audio" ? v : (v === "image" || v === "convert") ? "image" : "";
 const KLABEL = {video: "Video", audio: "Music", image: "Photo"};
@@ -1018,12 +907,43 @@ const PL = {
   queue: [], order: [], cur: null, list: null,      // queue = display order; order = play order (shuffled or not); list = id of the open playlist
   shuffle: load("p-shuf") === "1", repeat: load("p-rep") || "off", slide: +(load("p-slide") || 5),
   playing: false, acc: 0, t0: 0, timer: null,       // photo slideshow clock
+  doc: null, photoPaused: false,                    // doc = PDF/text shown in the pane; photoPaused = a clicked photo waits for Play
 };
 let playlists = [];
 const plItem = p => { const f = libx.get(p); return {p, name: f ? f.name : fileName(p), view: f ? f.view : ""}; };
-const plGone = it => (libLoaded && !libx.has(it.p)) || !!it.err;
+const plGone = it => (!it.job && libLoaded && !libx.has(it.p)) || !!it.err;
 const plKind = () => PL.cur ? PKIND(PL.cur.view) : "";
-const plSrc = it => (it.view === "convert" ? "/api/file-preview?p=" : "/api/file?p=") + encodeURIComponent(it.p);
+const plSrc = it => it.job ? (it.view === "convert" ? it.preview : it.src) : (it.view === "convert" ? "/api/file-preview?p=" : "/api/file?p=") + encodeURIComponent(it.p);
+const plTarget = () => PL.cur || PL.doc;
+const posKey = it => "pos_" + (it.job ? "job:" + it.job : "lib:" + it.p);
+function plSavePos() {   // resume videos and songs where you left off
+  const c = PL.cur, k = plKind();
+  if (!c || (k !== "video" && k !== "audio") || !pv.duration || !pv.getAttribute("src")) return;
+  const t = pv.currentTime;
+  store(posKey(c), t > 5 && t < pv.duration - 5 ? String(t) : undefined);
+}
+// stop whatever the pane shows (keeps the Up next list)
+function plHalt() {
+  plSavePos(); slideStop(); PL.playing = false;
+  pv.pause(); pv.removeAttribute("src"); pv.load(); pimg.removeAttribute("src"); $("#pPdf").removeAttribute("src");
+  for (const id of ["pVideo", "pImg", "pCover", "pPdf", "pText", "pNote", "pMsg", "pMsgBtn"]) $("#" + id).hidden = true;
+}
+function docShow(it) {
+  plHalt(); PL.cur = null; PL.doc = it;
+  if (it.view === "pdf") { $("#pPdf").hidden = false; $("#pPdf").src = it.job ? it.src : "/api/file?p=" + encodeURIComponent(it.p); }
+  else if (it.view === "text") {
+    $("#pText").hidden = false; $("#pText").textContent = "Loading…";
+    fetch(it.job ? it.src : "/api/file?p=" + encodeURIComponent(it.p), {headers: {Range: "bytes=0-1999999"}}).then(r => r.text())
+      .then(t => { if (PL.doc === it) $("#pText").textContent = t; }).catch(() => { if (PL.doc === it) plFail(it); });
+  } else plFail(it, "This kind of file can't be previewed. Your default app can open it.");
+  plUI(); plRenderQ();
+}
+function plFail(it, msg) {
+  $("#pMsg").hidden = false; $("#pMsgBtn").hidden = false;
+  $("#pMsgT").textContent = PKIND(it.view) === "video" || PKIND(it.view) === "audio" ? "This file can't play inside the app." : "This file can't be shown inside the app.";
+  $("#pMsgS").textContent = msg || "Its format isn't supported here. Your default app can open it.";
+  pv.hidden = pimg.hidden = $("#pCover").hidden = true;
+}
 
 function plOrder() {
   if (!PL.shuffle) { PL.order = PL.queue.slice(); return; }
@@ -1031,11 +951,14 @@ function plOrder() {
   for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
   PL.order = PL.cur && PL.queue.includes(PL.cur) ? [PL.cur, ...rest] : rest;
 }
-function plPlayList(ps, listId = null) {
-  PL.queue = ps.map(plItem); PL.list = listId; PL.cur = null;
+function plPlayList(ps, listId = null, start = null) { plPlayItems(ps.map(plItem), listId, start); }
+function plPlayItems(items, listId = null, start = null) {
+  PL.queue = items; PL.list = listId; PL.doc = null;
+  PL.cur = start ? items.find(x => x.p === start) || null : null;
   plOrder();
-  showTab("player");
-  if (PL.order.length) plGo(PL.order[0], 1, true); else plStop();
+  if (tab !== "lib") showTab("lib");
+  if (PL.order.length) plGo(PL.cur || PL.order[0], 1, true); else plStop();
+  PL.photoPaused = false;
   plRenderQ(); plRenderLists();
 }
 // play `it`, or the next playable item from there in direction dir (files that are gone are skipped quietly)
@@ -1048,18 +971,21 @@ function plGo(it, dir = 1, wrap = PL.repeat === "all") {
     i += dir;
     if (i < 0 || i >= o.length) { if (!wrap) break; i = (i + o.length) % o.length; }
   }
-  plStop(o.some(plGone) ? "File not found" : "");
+  plStop(o.some(x => x.err) ? "Can't play these files" : o.some(plGone) ? "File not found" : "");
 }
 function plShow(it) {
-  PL.cur = it; slideStop(); PL.acc = 0;
-  viewer.pause();
+  if (PL.cur !== it) plSavePos();
+  PL.cur = it; PL.doc = null; slideStop(); PL.acc = 0;
   const k = PKIND(it.view), src = plSrc(it);
-  $("#pMsg").hidden = true;
+  for (const id of ["pMsg", "pMsgBtn", "pPdf", "pText"]) $("#" + id).hidden = true;
+  $("#pPdf").removeAttribute("src");
+  $("#pNote").hidden = it.view !== "convert"; $("#pNote").textContent = "Shown as a PNG preview. Use “Convert to” to save a copy.";
+  if (!it.job) { libSel = it.p; plMark(); }
   pimg.hidden = k !== "image"; $("#pCover").hidden = k !== "audio";
   pv.hidden = k === "image"; pv.classList.toggle("aud", k === "audio");
   if (k === "image") {
     pv.pause(); pv.removeAttribute("src"); pv.load();
-    pimg.src = src; PL.playing = true; slideStart();
+    pimg.src = src; PL.playing = !PL.photoPaused; if (PL.playing) slideStart();
   } else {
     pimg.removeAttribute("src");
     if (k === "audio") {
@@ -1069,17 +995,18 @@ function plShow(it) {
       im.onload = () => { if (PL.cur === it) { art.innerHTML = ""; art.style.backgroundImage = bgUrl(im.src); } };
       im.src = "/api/cover?p=" + encodeURIComponent(it.p);
     }
-    pv.src = src; pv.play().catch(() => {});
+    pv.src = src; pv.playbackRate = pv.defaultPlaybackRate = +$("#pRate").value;
+    const pos = +load(posKey(it));
+    if (pos) pv.addEventListener("loadedmetadata", () => { if (PL.cur === it && pos < pv.duration - 5) { pv.currentTime = pos; toast("Resumed where you left off"); } }, {once: true});
+    pv.play().catch(() => {});
   }
   plUI(); plRenderQ();
 }
 function plStop(msg) {
-  slideStop(); PL.playing = false; PL.cur = null;
-  pv.pause(); pv.removeAttribute("src"); pv.load(); pimg.removeAttribute("src");
-  pv.hidden = pimg.hidden = $("#pCover").hidden = true; $("#pMsg").hidden = false;
-  $("#pMsgT").textContent = msg || "Nothing playing";
-  $("#pMsgS").textContent = msg ? "The files in this list were moved or deleted." : "In the Library, tick videos, songs or photos and press Play. Or pick a playlist on the right.";
-  $("#pMsgGo").hidden = !!msg && PL.queue.length > 0;
+  plHalt(); PL.cur = null; PL.doc = null; $("#pMsg").hidden = false;
+  $("#pMsgT").textContent = msg || "Pick a file on the left";
+  $("#pMsgS").textContent = !msg ? "Videos and music play here, photos play as a slideshow. Tick several files and press Play to make a list."
+    : msg.startsWith("Can't") ? "Their format isn't supported here. Your default app can open them." : "The files in this list were moved or deleted.";
   plUI(); plRenderQ();
 }
 function plEnd() {   // reached the end with Repeat off: stay on the last item, stopped
@@ -1106,7 +1033,7 @@ function plPrev() {
 function plToggle() {
   if (!PL.cur) { if (PL.order.length) plGo(PL.order[0], 1, true); return; }
   if (plKind() === "image") {
-    PL.playing = !PL.playing;
+    PL.playing = !PL.playing; PL.photoPaused = !PL.playing;
     if (PL.playing) { if (slideElapsed() >= PL.slide * 1000) PL.acc = 0; slideStart(); } else slideStop();
     return plUI();
   }
@@ -1116,7 +1043,7 @@ function plPause() {
   if (!pv.paused) pv.pause();
   if (plKind() === "image" && PL.playing) { PL.playing = false; slideStop(); plUI(); }
 }
-function plLeave() {   // leaving the Player: videos and slideshows pause, music keeps playing
+function plLeave() {   // leaving the Library: videos and slideshows pause, music keeps playing
   if (plKind() !== "audio") plPause();
 }
 // ---- photo slideshow clock ----
@@ -1142,6 +1069,9 @@ function plUI() {
   $("#pRep").classList.toggle("on", PL.repeat !== "off");
   $("#pRep").innerHTML = SV(IC.repeat) + (PL.repeat === "one" ? '<span class="one">1</span>' : "");
   $("#pRep").title = "Repeat: " + {off: "off", all: "all", one: "this one"}[PL.repeat];
+  const t = plTarget(); $("#pBar").hidden = !t; $("#pTitle").textContent = t ? t.name : ""; $("#pTitle").title = t ? t.name : "";
+  $("#pRate").hidden = k !== "video" && k !== "audio";
+  $("#pConv").hidden = !(t && PKIND(t.view) === "image"); $("#pDel").hidden = !(t && !t.job);
   $("#pPrev").disabled = $("#pNext").disabled = !PL.queue.length;
   $("#pPlay").disabled = !PL.queue.length;
   $("#pFull").disabled = k !== "video" && k !== "image";
@@ -1152,6 +1082,7 @@ function plUI() {
   $("#pNowS").textContent = c ? `${KLABEL[k]} · ${pos} of ${PL.order.length}` + (k === "image" && !PL.playing ? " · paused" : "") : "";
   plSeekUI();
 }
+$("#pExt").innerHTML = SV(IC.ext); $("#pFolder").innerHTML = SV(IC.folder); $("#pDel").innerHTML = SV(IC.trash);
 $("#pShuf").innerHTML = SV(IC.shuffle); $("#pPrev").innerHTML = SV(IC.prev); $("#pNext").innerHTML = SV(IC.next); $("#pFull").innerHTML = SV(IC.full);
 $("#pPlay").onclick = plToggle;
 $("#pNext").onclick = () => plNext();
@@ -1167,20 +1098,56 @@ $("#pVol").oninput = e => { pv.volume = e.target.value / 100; pv.muted = false; 
 $("#pMute").onclick = () => { pv.muted = !pv.muted; plUI(); };
 const plFull = () => { if (document.fullscreenElement) return document.exitFullscreen(); if (!$("#pFull").disabled) $("#pMain").requestFullscreen().catch(() => {}); };
 $("#pFull").onclick = plFull; $("#pStage").ondblclick = plFull;
-$("#pMsgGo").onclick = () => showTab("lib");
-pv.onplay = pv.onpause = plUI;
+// file actions in the bar above the player
+async function plAct(a, arg) {
+  const it = plTarget(); if (!it) return;
+  try {
+    if (a === "ext") { pv.pause(); await (it.job ? api("open-file", {id: it.job}) : api("lib/open", {p: it.p})); }
+    else if (a === "folder") await (it.job ? api("open-folder", {id: it.job}) : api("lib/folder", {p: it.p}));
+    else if (a === "conv") {
+      toast("Converting…");
+      const r = it.job ? await api("convert", {id: it.job, format: arg}) : await api("lib/convert", {p: it.p, format: arg});
+      toast("Saved " + fileName(it.job ? r.filename : r.p)); it.job ? refresh() : await refreshLibrary();
+    } else if (a === "del") {
+      if (!window.confirm(`Delete “${it.name}” from your computer?`)) return;
+      if (it === PL.cur) { slideStop(); pv.pause(); pv.removeAttribute("src"); pv.load(); pimg.removeAttribute("src"); }
+      await api("lib/delete", {p: it.p}); store(posKey(it));
+      if (libSel === it.p) libSel = null;
+      const i = PL.queue.indexOf(it);
+      if (i >= 0) plRemove(i); else plStop();
+      refreshLibrary();
+    }
+  } catch (err) { toast(err.message); }
+}
+$("#pExt").onclick = $("#pMsgBtn").onclick = () => plAct("ext");
+$("#pFolder").onclick = () => plAct("folder");
+$("#pDel").onclick = () => plAct("del");
+$("#pConv").onchange = async e => { const f = e.target.value; if (!f) return; e.target.disabled = true; await plAct("conv", f); e.target.disabled = false; e.target.value = ""; };
+$("#pRate").onchange = e => { pv.playbackRate = pv.defaultPlaybackRate = +e.target.value; };
+setInterval(() => { if (!pv.paused) plSavePos(); }, 5000);
+window.addEventListener("beforeunload", plSavePos);
+pv.onplay = plUI;
+pv.onpause = () => { plUI(); plSavePos(); };
 pv.ontimeupdate = pv.onloadedmetadata = plSeekUI;
-pv.onended = () => plNext(true);
-pv.onerror = () => { if (pv.getAttribute("src") && PL.cur && plKind() !== "image") { PL.cur.err = "Can't play this file"; plNext(true); } };
-pimg.onerror = () => { if (pimg.getAttribute("src") && PL.cur && plKind() === "image") { PL.cur.err = "Can't show this photo"; plNext(true); } };
-$("#v-player").addEventListener("click", e => { const b = e.target.closest("button"); if (b) b.blur(); });  // so Space never "clicks" a button twice
+pv.onended = () => { if (PL.cur) store(posKey(PL.cur)); plNext(true); };
+pv.onerror = () => { if (pv.getAttribute("src") && PL.cur && plKind() !== "image") { const c = PL.cur; c.err = "Can't play this file"; plNext(true); if (PL.cur === c) plFail(c); } };
+pimg.onerror = () => { if (pimg.getAttribute("src") && PL.cur && plKind() === "image") { const c = PL.cur; c.err = "Can't show this photo"; plNext(true); if (PL.cur === c) plFail(c); } };
+$("#pMain").addEventListener("click", e => { const b = e.target.closest("button"); if (b) b.blur(); });  // so Space never "clicks" a button twice
 document.addEventListener("keydown", e => {
-  if (tab !== "player" || document.querySelector("dialog[open]") || e.ctrlKey || e.altKey || e.metaKey) return;
-  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.type !== "range" && e.target.type !== "checkbox") return;
-  const k = e.key.toLowerCase(), handled = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+  if (tab !== "lib" || document.querySelector("dialog[open]") || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.type !== "range") return;
+  const k = e.key.toLowerCase(), media = plKind() === "video" || plKind() === "audio", handled = () => { e.preventDefault(); e.stopImmediatePropagation(); };
   if (k === " " || k === "k") { handled(); plToggle(); }
-  else if (k === "arrowright") { handled(); plNext(); }
-  else if (k === "arrowleft") { handled(); plPrev(); }
+  else if (k === "n") { handled(); plNext(); }
+  else if (k === "p") { handled(); plPrev(); }
+  else if (k === "arrowright" || k === "arrowleft") {
+    handled(); const d = k === "arrowright" ? 1 : -1;
+    if (media) pv.currentTime = Math.max(0, Math.min(pv.duration || 0, pv.currentTime + 5 * d)); else d > 0 ? plNext() : plPrev();
+  }
+  else if (media && (k === "arrowup" || k === "arrowdown")) {
+    handled(); pv.volume = Math.max(0, Math.min(1, pv.volume + (k === "arrowup" ? .1 : -.1))); pv.muted = false;
+    $("#pVol").value = Math.round(pv.volume * 100); store("p-vol", $("#pVol").value); plUI();
+  }
   else if (k === "f") { handled(); plFull(); }
   else if (k === "m") { handled(); pv.muted = !pv.muted; plUI(); }
 }, true);
@@ -1192,20 +1159,19 @@ function plRenderQ() {
   $("#pQSub").textContent = q.length ? `${q.length} item${q.length === 1 ? "" : "s"}` + (bound ? " · saved playlist" : "") : "";
   $("#pSaveAs").hidden = !q.length || !!bound; $("#pClear").hidden = !q.length;
   $("#pQueue").innerHTML = q.map((it, i) => {
-    const k = PKIND(it.view) || "file", gone = libLoaded && !libx.has(it.p), bad = gone ? "File not found" : it.err;
-    const thumb = k === "image" && !bad ? `style="background-image:${esc(bgUrl(plSrc(it)))}"` : "";
+    const k = PKIND(it.view) || "file", gone = !it.job && libLoaded && !libx.has(it.p), bad = gone ? "File not found" : it.err;
     const sub = bad ? `<span class="miss">${esc(bad)}</span>` : it === PL.cur ? "Now playing" : KLABEL[k] || "";
     return `<div class="qi ${it === PL.cur ? "cur" : ""} ${bad ? "gone" : ""}" draggable="true" data-i="${i}">
-      <div class="thumb k-${k}" ${thumb}>${thumb ? "" : ICON[k] || ICON.file}</div>
+      ${bad || it.job ? `<div class="thumb k-${k}">${ICON[k] || ICON.file}</div>` : thumbHtml(it)}
       <div class="tx"><div class="nm" title="${esc(it.name)}">${esc(it.name)}</div><div class="sub">${sub}</div></div>
       <button class="ib" data-a="up" title="Move up" ${i ? "" : "disabled"}>${SV(IC.up)}</button><button class="ib" data-a="down" title="Move down" ${i < q.length - 1 ? "" : "disabled"}>${SV(IC.down)}</button><button class="ib" data-a="rm" title="Remove from the list">${SV(IC.x)}</button></div>`;
-  }).join("") || `<div class="pempty">Nothing here yet. In the Library, tick videos, songs or photos, then press Play or Add to playlist.</div>`;
+  }).join("") || `<div class="pempty">Nothing here yet. In Files, click a video, song or photo, or tick several and press Play.</div>`;
 }
 function plChanged() {
   if (!PL.shuffle) PL.order = PL.queue.slice();
   plRenderQ(); plUI();
   const pl = PL.list && playlists.find(x => x.id === PL.list);
-  if (pl) { pl.items = PL.queue.map(x => x.p); plSaveLists(); }
+  if (pl) { pl.items = PL.queue.filter(x => x.p).map(x => x.p); plSaveLists(); }
 }
 function plMove(from, to) {
   if (from === to || to < 0 || to >= PL.queue.length) return;
@@ -1243,13 +1209,13 @@ $("#pQueue").ondragend = () => { dragI = -1; dropMarks(); document.querySelector
 $("#pClear").onclick = () => { PL.queue = []; PL.order = []; PL.list = null; plStop(); plRenderLists(); };
 $("#pSaveAs").onclick = async () => {
   const name = await askName("Save as playlist", ""); if (!name) return;
-  const pl = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, items: PL.queue.map(x => x.p)};
+  const pl = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, items: PL.queue.filter(x => x.p).map(x => x.p)};
   playlists.push(pl); PL.list = pl.id; plSaveLists(); plRenderQ(); toast(`Saved “${name}”`);
 };
 document.querySelectorAll("[data-ps]").forEach(a => a.onclick = () => plSide(a.dataset.ps));
 function plSide(s) {
   document.querySelectorAll("[data-ps]").forEach(a => a.classList.toggle("on", a.dataset.ps === s));
-  $("#psQ").hidden = s !== "q"; $("#psPl").hidden = s !== "pl";
+  $("#psF").hidden = s !== "f"; $("#psQ").hidden = s !== "q"; $("#psPl").hidden = s !== "pl";
 }
 
 // ---- playlists: saved on disk by the app (playlists.json in the app's data folder) ----
@@ -1269,14 +1235,14 @@ function plRenderLists() {
     return `<div class="pli ${pl.id === PL.list ? "cur" : ""}" data-id="${esc(pl.id)}"><div class="hi">${SV(IC.list)}</div>
       <div class="tx"><div class="nm" title="${esc(pl.name)}">${esc(pl.name)}</div><div class="sub">${n} item${n === 1 ? "" : "s"}${miss ? ` · ${miss} not found` : ""}</div></div>
       <button class="ib" data-a="play" title="Play">${SV(IC.play)}</button><button class="ib" data-a="ren" title="Rename">${SV(IC.edit)}</button><button class="ib" data-a="del" title="Delete playlist">${SV(IC.trash)}</button></div>`;
-  }).join("") || `<div class="pempty">No playlists yet. Press New playlist, or tick files in the Library and choose Add to playlist.</div>`;
+  }).join("") || `<div class="pempty">No playlists yet. Press New playlist, or tick files in Files and choose Add to playlist.</div>`;
 }
 $("#pLists").onclick = async e => {
   const r = e.target.closest(".pli"); if (!r) return;
   const pl = playlists.find(x => x.id === r.dataset.id); if (!pl) return;
   const a = (e.target.closest("[data-a]") || {}).dataset?.a || "play";
   if (a === "play") {
-    if (!pl.items.length) return toast("This playlist is empty. Add files from the Library.");
+    if (!pl.items.length) return toast("This playlist is empty. Tick files in Files and choose Add to playlist.");
     plPlayList(pl.items, pl.id); plSide("q");
   } else if (a === "ren") {
     const name = await askName("Rename playlist", pl.name); if (!name) return;
@@ -1290,7 +1256,7 @@ $("#pLists").onclick = async e => {
 $("#pNewPl").onclick = async () => {
   const name = await askName("New playlist", ""); if (!name) return;
   playlists.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, items: []});
-  plSaveLists(); toast(`Made “${name}”. Add files from the Library.`);
+  plSaveLists(); toast(`Made “${name}”. Tick files in Files and choose Add to playlist.`);
 };
 function askName(title, val) {
   return new Promise(res => {
@@ -1402,7 +1368,25 @@ function renderStream() {
   else if (s.connected) m = `<span>${s.enabled ? "On" : "Off"}${s.email ? " · " + esc(s.email) : " · Google account connected"}</span>`;
   if (s.connected && !s.signing_in) m += `<button type="button" class="lk" id="stOut">Sign out</button>`;
   $("#stMeta").innerHTML = m;
+  // the Home card and its panel
+  $("#homeSt").hidden = !(s.connected && s.enabled);
+  const sw2 = $("#stSw2"); sw2.setAttribute("aria-checked", s.enabled ? "true" : "false"); sw2.disabled = !!s.signing_in;
+  $("#stDlgEmail").textContent = s.email || (s.connected ? "Google account connected" : "");
+  if ($("#stDlg").open && !s.connected && !s.signing_in) $("#stDlg").close();
 }
+// Home card: not connected = sign in to Google and turn it on; connected = a small panel
+async function streamCard() {
+  try { stInfo = await api("stream"); } catch (err) { return toast(err.message || "RaXa Stream isn't available"); }
+  renderStream();
+  if (!stInfo.available) return toast("RaXa Stream isn't available in this copy of the app");
+  if (stInfo.connected) return $("#stDlg").showModal();
+  if (stInfo.signing_in) return toast("Finish signing in to Google in your browser");
+  try { stInfo = await api("stream", {on: true}); renderStream(); if (stInfo.signing_in) { toast("Sign in to Google in your browser"); loadStream(); } }
+  catch (err) { toast(err.message); }
+}
+$("#stSw2").onclick = async () => { try { stInfo = await api("stream", {on: !stInfo.enabled}); renderStream(); toast("Send to RaXa Stream is " + (stInfo.enabled ? "on" : "off")); } catch (err) { toast(err.message); } };
+$("#stDlgOut").onclick = async () => { try { stInfo = await api("stream/signout", {}); renderStream(); $("#stDlg").close(); toast("Signed out of Google"); } catch (err) { toast(err.message); } };
+$("#stDlgOpen").onclick = () => { api("stream/open", {}).catch(() => window.open("https://www.raxa1.app/stream/", "_blank")); $("#stDlg").close(); };
 async function loadStream() {
   try { stInfo = await api("stream"); } catch { return; }
   renderStream();
@@ -1444,7 +1428,7 @@ const CARD_INFO = {
   Videos: ["Videos", "All the videos you saved, in one list. Play them here with the built-in player, rename them, or open their folder on your computer."],
   Images: ["Photos", "All the pictures you saved, in one list. View them big, or open their folder on your computer."],
   Audio: ["Audio", "All the music and sounds you saved. Play them here, or turn a video into an MP3."],
-  player: ["Player", "Play your videos, music and photos in one place. In the Library, tick what you want and press Play, or save them as a playlist. Photos play as a slideshow."],
+  stream: ["RaXa Stream", "Send what you download to your phone. Sign in with Google once, and each finished download is also saved to a \"RaXa Stream\" folder in your Google Drive. Watch it there in the RaXa Stream app."],
   get: ["Get files", "Paste a link, or use Grab link in the RaXa Browser. The app shows every video, picture and sound on that page. Tick what you want, pick the format (MP4, MP3, PNG) and press Download."]
 };
 function libHasFiles() { return Object.values(lib.groups || {}).some(a => a && a.length); }
@@ -1464,9 +1448,10 @@ document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
   goCard(g);
 });
 function goCard(g) {
-  if (g === "dl" || g === "get" || g === "player") return showTab(g);
+  if (g === "dl" || g === "get") return showTab(g);
   if (g === "browser") return openBrowser($("#homeUrl").value.trim());
   if (g === "set") return $("#setBtn").click();
+  if (g === "stream") return streamCard();
   if (g !== "lib") { folder = g; store("folder", g); }
   showTab("lib");
 }
@@ -1474,9 +1459,8 @@ function renderHome() {
   document.querySelectorAll("[data-n]").forEach(n => { const c = (lib.groups[n.dataset.n] || []).length; n.textContent = c || ""; });
   const c = $("#dlCount"); $("#homeDl").textContent = c.hidden ? "" : c.textContent;
 }
-viewer.clear();
 showTab(tab);
-loadSettings(); refresh();
+loadSettings(); refresh(); loadStream();
 </script>
 </body>
 </html>

@@ -118,6 +118,12 @@ def make_handler(mgr: Manager):
                 return self._preview(self._lib_path(q.get("p", "")))
             if path == "/api/cover":
                 return self._cover(self._lib_path(q.get("p", "")))
+            if path == "/api/thumb":
+                fp = self._lib_path(q.get("p", ""))
+                jpg = fp and thumb_image(fp)
+                if not jpg:
+                    return self._send(404, {"error": "no thumbnail"})
+                return self._send(200, open(jpg, "rb").read(), "image/jpeg")
             if path == "/api/playlists":
                 return self._send(200, {"playlists": playlists_load()})
             if path == "/api/library":
@@ -445,6 +451,71 @@ def cover_image(fp: str) -> str | None:
     out.unlink(missing_ok=True)
     none.write_text("")
     return None
+
+
+# ---------- Library thumbnails (small JPGs, cached in the app's data folder by path + size + time) ----------
+_thumb_slots = threading.Semaphore(2)   # at most two made at once, so a long list never stalls the app
+
+
+def thumb_image(fp: str) -> str | None:
+    """Video: one frame at about 10% of its length. Song: its cover art. Photo: the photo, scaled down."""
+    import hashlib
+    import subprocess
+    view = files.view_type(fp)
+    if view not in ("video", "audio", "image", "convert"):
+        return None
+    st = os.stat(fp)
+    key = hashlib.sha1(f"{fp}|{st.st_size}|{st.st_mtime}".encode()).hexdigest()[:20]
+    d = data_dir() / "thumbs"
+    out, none = d / (key + ".jpg"), d / (key + ".none")
+    if out.exists():
+        return str(out)
+    if none.exists():
+        return None
+    d.mkdir(parents=True, exist_ok=True)
+    tmp = d / (key + f".{threading.get_ident()}.tmp.jpg")
+    with _thumb_slots:
+        if out.exists():
+            return str(out)
+        try:
+            if view == "video":
+                ff = _ffmpeg()
+                if ff:
+                    nw = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                    at = 3.0
+                    probe = os.path.join(os.path.dirname(ff), "ffprobe.exe" if sys.platform == "win32" else "ffprobe")
+                    if os.path.isfile(probe):
+                        r = subprocess.run([probe, "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", fp],
+                                           capture_output=True, text=True, timeout=10, creationflags=nw)
+                        try:
+                            at = max(0.0, float(r.stdout.strip()) * 0.1)
+                        except ValueError:
+                            pass
+                    for ss in (at, 0.0):
+                        subprocess.run([ff, "-v", "error", "-y", "-ss", f"{ss:.2f}", "-i", fp, "-frames:v", "1",
+                                        "-vf", "scale=320:-2", "-q:v", "5", str(tmp)],
+                                       timeout=20, capture_output=True, creationflags=nw)
+                        if tmp.exists() and tmp.stat().st_size > 0:
+                            break
+            else:
+                src = cover_image(fp) if view == "audio" else fp
+                if src:
+                    im = files._to_rgb(files._open_image(src))
+                    if im.mode != "RGB":
+                        from PIL import Image
+                        bg = Image.new("RGB", im.size, (255, 255, 255))
+                        bg.paste(im, mask=im.split()[-1] if im.mode in ("RGBA", "LA") else None)
+                        im = bg
+                    im.thumbnail((320, 320))
+                    im.save(tmp, "JPEG", quality=80)
+        except Exception:
+            pass
+        if tmp.exists() and tmp.stat().st_size > 0:
+            os.replace(tmp, out)
+            return str(out)
+        tmp.unlink(missing_ok=True)
+        none.write_text("")
+        return None
 
 
 def open_path(fp: str, select: bool = False):

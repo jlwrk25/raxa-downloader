@@ -6,7 +6,7 @@
   #error Run DevTool\build.bat (DistDir not set)
 #endif
 #define AppName "RaXa Downloader"
-#define AppVer "1.2.0"
+#define AppVer "1.2.1"
 #define AppExe "RaXa Downloader.exe"
 
 [Setup]
